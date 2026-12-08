@@ -24,7 +24,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
 }) => {
   return (
     <div className="absolute inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-fade-in select-none">
-      <div className="w-full max-w-xs bg-gradient-to-b from-slate-800 to-slate-900 border-2 border-slate-700 rounded-3xl p-6 shadow-2xl flex flex-col items-center text-center gap-3">
+      <div className="w-full max-w-xs max-h-[92dvh] overflow-y-auto bg-gradient-to-b from-slate-800 to-slate-900 border-2 border-slate-700 rounded-3xl p-6 shadow-2xl flex flex-col items-center text-center gap-3">
         <h2 className="text-3xl font-extrabold font-cartoon text-white mb-2">
           GAME PAUSED
         </h2>

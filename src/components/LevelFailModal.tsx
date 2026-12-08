@@ -28,14 +28,14 @@ export const LevelFailModal: React.FC<LevelFailModalProps> = ({
 
   return (
     <div className="absolute inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm animate-fade-in">
-      <div className="w-full max-w-sm bg-gradient-to-b from-slate-800 to-slate-900 border-4 border-rose-500 rounded-3xl p-6 shadow-2xl flex flex-col items-center text-center relative overflow-hidden">
-        {/* Top Floating Badge */}
-        <div className="absolute -top-3 bg-rose-500 text-white font-cartoon font-extrabold px-6 py-1 rounded-full text-sm shadow-md uppercase tracking-wider">
+      <div className="w-full max-w-sm max-h-[92dvh] overflow-y-auto bg-gradient-to-b from-slate-800 to-slate-900 border-4 border-rose-500 rounded-3xl p-6 shadow-2xl flex flex-col items-center text-center relative">
+        {/* Top Badge */}
+        <div className="bg-rose-500 text-white font-cartoon font-extrabold px-5 py-1 rounded-full text-xs sm:text-sm shadow-md uppercase tracking-wider mb-2">
           Level {levelNumber}
         </div>
 
         {/* Sad Bird Icon */}
-        <div className="w-16 h-16 rounded-full bg-rose-500/20 border-2 border-rose-500 flex items-center justify-center text-3xl mt-4 mb-2">
+        <div className="w-16 h-16 rounded-full bg-rose-500/20 border-2 border-rose-500 flex items-center justify-center text-3xl mb-2">
           🥺
         </div>
 

@@ -43,47 +43,48 @@ export const GameHUD: React.FC<GameHUDProps> = ({
   ];
 
   return (
-    <div className="absolute inset-0 pointer-events-none z-20 flex flex-col justify-between p-3 sm:p-5 select-none">
+    <div className="absolute inset-0 pointer-events-none z-20 flex flex-col justify-between p-2.5 sm:p-5 select-none">
       {/* Top Header Bar */}
-      <div className="w-full flex items-start justify-between gap-2">
+      <div className="w-full flex items-start justify-between gap-1.5 sm:gap-2">
         {/* Left Side: Level & Target Bottles */}
-        <div className="flex flex-col gap-1.5 pointer-events-auto">
+        <div className="flex flex-col gap-1 sm:gap-1.5 pointer-events-auto min-w-0">
           {/* Level Badge */}
-          <div className="flex items-center gap-2 bg-slate-900/85 backdrop-blur-md px-3.5 py-1.5 rounded-2xl border border-slate-700 shadow-md">
-            <span className="text-xs font-bold uppercase tracking-wider text-amber-400 font-cartoon">
-              LEVEL {levelConfig?.levelNumber || 1}
+          <div className="flex items-center gap-1.5 sm:gap-2 bg-slate-900/85 backdrop-blur-md px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-2xl border border-slate-700 shadow-md">
+            <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-amber-400 font-cartoon shrink-0">
+              LVL {levelConfig?.levelNumber || 1}
             </span>
-            <span className="text-xs text-slate-300 font-semibold truncate max-w-[120px] sm:max-w-[200px]">
+            <span className="hidden xs:inline sm:inline text-xs text-slate-300 font-semibold truncate max-w-[90px] sm:max-w-[200px]">
               {levelConfig?.title}
             </span>
           </div>
 
           {/* Bottles Target Counter */}
-          <div className="flex items-center gap-2 bg-emerald-950/85 backdrop-blur-md px-3 py-1.5 rounded-2xl border border-emerald-600/50 shadow-md">
-            <span className="text-base">🍾</span>
-            <span className="text-xs font-bold text-emerald-300 font-cartoon">
-              BOTTLES: <span className="text-white text-sm">{bottlesBroken}</span> / {totalBottles}
+          <div className="flex items-center gap-1.5 bg-emerald-950/85 backdrop-blur-md px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-2xl border border-emerald-600/50 shadow-md">
+            <span className="text-sm sm:text-base">🍾</span>
+            <span className="text-[11px] sm:text-xs font-bold text-emerald-300 font-cartoon">
+              <span className="hidden sm:inline">BOTTLES: </span>
+              <span className="text-white text-xs sm:text-sm">{bottlesBroken}</span> / {totalBottles}
             </span>
           </div>
         </div>
 
         {/* Center: Score Board */}
-        <div className="flex flex-col items-center bg-slate-900/85 backdrop-blur-md px-4 py-1.5 rounded-2xl border border-slate-700 shadow-md">
-          <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">SCORE</span>
-          <span className="font-cartoon text-xl sm:text-2xl font-extrabold text-amber-300 leading-tight">
+        <div className="flex flex-col items-center bg-slate-900/85 backdrop-blur-md px-3 py-1 sm:px-4 sm:py-1.5 rounded-2xl border border-slate-700 shadow-md shrink-0">
+          <span className="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-widest text-slate-400">SCORE</span>
+          <span className="font-cartoon text-lg sm:text-2xl font-extrabold text-amber-300 leading-tight">
             {score.toLocaleString()}
           </span>
         </div>
 
         {/* Right Side: Control Action Buttons */}
-        <div className="flex items-center gap-1.5 pointer-events-auto">
+        <div className="flex items-center gap-1 sm:gap-1.5 pointer-events-auto shrink-0">
           <button
             id="btn-hud-trajectory"
             onClick={() => {
               soundManager.playButtonClick();
               onToggleTrajectory();
             }}
-            className={`p-2.5 rounded-2xl border backdrop-blur-md transition-all active:scale-90 ${
+            className={`p-2 sm:p-2.5 rounded-2xl border backdrop-blur-md transition-all active:scale-90 ${
               settings.showTrajectory
                 ? 'bg-sky-500/90 text-white border-sky-400 shadow-md'
                 : 'bg-slate-800/80 text-slate-400 border-slate-700'
@@ -99,7 +100,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
               soundManager.playButtonClick();
               onRestart();
             }}
-            className="p-2.5 bg-amber-500/90 hover:bg-amber-500 text-white border border-amber-400 rounded-2xl shadow-md transition-all active:scale-90"
+            className="p-2 sm:p-2.5 bg-amber-500/90 hover:bg-amber-500 text-white border border-amber-400 rounded-2xl shadow-md transition-all active:scale-90"
             title="Restart Level"
           >
             <RotateCcw className="w-4 h-4" />
@@ -111,7 +112,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
               soundManager.playButtonClick();
               onPause();
             }}
-            className="p-2.5 bg-slate-800/90 hover:bg-slate-700 text-white border border-slate-700 rounded-2xl shadow-md transition-all active:scale-90"
+            className="p-2 sm:p-2.5 bg-slate-800/90 hover:bg-slate-700 text-white border border-slate-700 rounded-2xl shadow-md transition-all active:scale-90"
             title="Pause Game"
           >
             <Pause className="w-4 h-4" />

@@ -321,9 +321,9 @@ export default function App() {
   const totalStarsCount = progressList.reduce((sum, p) => sum + p.stars, 0);
 
   return (
-    <div className="relative w-screen h-screen overflow-hidden bg-slate-950 select-none flex items-center justify-center p-0 md:p-1 lg:p-2">
-      {/* 16:9 Widescreen Master Game Stage */}
-      <div className="relative w-full h-full max-w-[calc(100vh*16/9)] max-h-[calc(100vw*9/16)] aspect-video overflow-hidden shadow-2xl bg-slate-900 md:rounded-2xl border border-slate-800 flex items-center justify-center">
+    <div className="relative w-screen h-dvh overflow-hidden bg-slate-950 select-none flex items-center justify-center">
+      {/* Responsive Full-Viewport Game Stage (GameRenderer scales 16:9 canvas inside) */}
+      <div className="relative w-full h-full overflow-hidden bg-slate-900 flex items-center justify-center">
         {/* Main Physics & Rendering Canvas */}
         <canvas
           id="game-canvas"

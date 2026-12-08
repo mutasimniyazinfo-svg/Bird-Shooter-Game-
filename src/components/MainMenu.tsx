@@ -37,7 +37,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
   };
 
   return (
-    <div className="absolute inset-0 z-30 flex flex-col justify-between p-4 md:p-6 bg-gradient-to-b from-sky-400 via-sky-300 to-amber-200 overflow-hidden select-none">
+    <div className="absolute inset-0 z-30 flex flex-col justify-between gap-3 p-3 sm:p-5 md:p-6 bg-gradient-to-b from-sky-400 via-sky-300 to-amber-200 overflow-y-auto overflow-x-hidden select-none">
       {/* Background Animated Clouds & Scenery */}
       <div className="absolute inset-0 pointer-events-none opacity-40">
         <div className="absolute top-8 left-16 w-36 h-12 bg-white rounded-full blur-[1px] animate-pulse" />
@@ -68,7 +68,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
 
           <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-sky-900/60 backdrop-blur-md text-white font-cartoon text-xs font-bold rounded-2xl border border-white/20">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-            <span>16:9 WIDESCREEN HD</span>
+            <span>HD ARCADE MODE</span>
           </div>
 
           <PWAInstallButton />
@@ -92,13 +92,13 @@ export const MainMenu: React.FC<MainMenuProps> = ({
         </div>
       </div>
 
-      {/* Main 16:9 Central Grid (2-Column Landscape Layout) */}
-      <div className="w-full max-w-5xl mx-auto flex-1 grid grid-cols-1 md:grid-cols-12 items-center gap-4 my-auto z-10">
+      {/* Main Responsive Grid (Stacked on Portrait, 2-Column on Landscape/Desktop) */}
+      <div className="w-full max-w-5xl mx-auto flex-1 grid grid-cols-1 sm:grid-cols-12 items-center gap-4 my-auto z-10 py-1">
         
         {/* Left Column: Animated Mascot & Logo */}
-        <div className="md:col-span-7 flex flex-col items-center md:items-start text-center md:text-left justify-center">
+        <div className="sm:col-span-7 flex flex-col items-center sm:items-start text-center sm:text-left justify-center">
           
-          <div className="flex items-center gap-4 mb-2">
+          <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 mb-2">
             {/* Interactive Animated Mascot */}
             <div
               onClick={handlePokeMascot}
@@ -138,28 +138,28 @@ export const MainMenu: React.FC<MainMenuProps> = ({
           </p>
 
           {/* Bird Squad Preview Badges */}
-          <div className="hidden sm:flex items-center gap-2 mt-1">
-            <div className="flex items-center gap-1.5 px-2.5 py-1 bg-red-500/90 text-white font-cartoon text-xs font-bold rounded-xl border border-red-700 shadow-sm">
-              <span className="w-2.5 h-2.5 rounded-full bg-white" />
-              <span>Pip (Standard)</span>
+          <div className="flex flex-wrap justify-center sm:justify-start items-center gap-1.5 sm:gap-2 mt-1">
+            <div className="flex items-center gap-1.5 px-2.5 py-1 bg-red-500/90 text-white font-cartoon text-[11px] sm:text-xs font-bold rounded-xl border border-red-700 shadow-sm">
+              <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-white" />
+              <span>Pip</span>
             </div>
-            <div className="flex items-center gap-1.5 px-2.5 py-1 bg-amber-400/95 text-amber-950 font-cartoon text-xs font-bold rounded-xl border border-amber-600 shadow-sm">
+            <div className="flex items-center gap-1.5 px-2.5 py-1 bg-amber-400/95 text-amber-950 font-cartoon text-[11px] sm:text-xs font-bold rounded-xl border border-amber-600 shadow-sm">
               <Zap className="w-3 h-3 text-amber-900" />
-              <span>Dash (Speed)</span>
+              <span>Dash</span>
             </div>
-            <div className="flex items-center gap-1.5 px-2.5 py-1 bg-cyan-400/95 text-cyan-950 font-cartoon text-xs font-bold rounded-xl border border-cyan-600 shadow-sm">
+            <div className="flex items-center gap-1.5 px-2.5 py-1 bg-cyan-400/95 text-cyan-950 font-cartoon text-[11px] sm:text-xs font-bold rounded-xl border border-cyan-600 shadow-sm">
               <Sparkles className="w-3 h-3 text-cyan-900" />
-              <span>Trio (Split)</span>
+              <span>Trio</span>
             </div>
-            <div className="flex items-center gap-1.5 px-2.5 py-1 bg-purple-600/90 text-white font-cartoon text-xs font-bold rounded-xl border border-purple-800 shadow-sm">
+            <div className="flex items-center gap-1.5 px-2.5 py-1 bg-purple-600/90 text-white font-cartoon text-[11px] sm:text-xs font-bold rounded-xl border border-purple-800 shadow-sm">
               <Flame className="w-3 h-3 text-amber-300" />
-              <span>Kaboom (Bomb)</span>
+              <span>Kaboom</span>
             </div>
           </div>
         </div>
 
         {/* Right Column: Arcade Action Buttons */}
-        <div className="md:col-span-5 flex flex-col gap-3 max-w-sm mx-auto md:max-w-none w-full">
+        <div className="sm:col-span-5 flex flex-col gap-2.5 sm:gap-3 max-w-sm mx-auto sm:max-w-none w-full">
           
           {/* Main Giant Play Button */}
           <button

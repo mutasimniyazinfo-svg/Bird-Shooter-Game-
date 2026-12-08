@@ -44,13 +44,13 @@ export const LevelWinModal: React.FC<LevelWinModalProps> = ({
 
   return (
     <div className="absolute inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm animate-fade-in">
-      <div className="w-full max-w-sm bg-gradient-to-b from-slate-800 to-slate-900 border-4 border-amber-400 rounded-3xl p-6 shadow-2xl flex flex-col items-center text-center relative overflow-hidden">
-        {/* Top Floating Badge */}
-        <div className="absolute -top-3 bg-amber-400 text-amber-950 font-cartoon font-extrabold px-6 py-1 rounded-full text-sm shadow-md uppercase tracking-wider">
+      <div className="w-full max-w-sm max-h-[92dvh] overflow-y-auto bg-gradient-to-b from-slate-800 to-slate-900 border-4 border-amber-400 rounded-3xl p-6 shadow-2xl flex flex-col items-center text-center relative">
+        {/* Top Badge */}
+        <div className="bg-amber-400 text-amber-950 font-cartoon font-extrabold px-5 py-1 rounded-full text-xs sm:text-sm shadow-md uppercase tracking-wider mb-1">
           Level {levelNumber} Cleared!
         </div>
 
-        <h2 className="text-3xl font-extrabold font-cartoon text-white mt-4 mb-2 drop-shadow-md">
+        <h2 className="text-3xl font-extrabold font-cartoon text-white mt-1 mb-2 drop-shadow-md">
           VICTORY!
         </h2>
 
