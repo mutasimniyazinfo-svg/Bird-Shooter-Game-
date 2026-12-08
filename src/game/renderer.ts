@@ -138,7 +138,7 @@ export class GameRenderer {
   // --- Background Rendering ---
 
   private drawBackground(biome: BiomeType, parallaxOffset: number) {
-    const { ctx, width, height } = this;
+    const { ctx, virtualWidth: width, virtualHeight: height } = this;
 
     // Sky Gradient
     const sky = ctx.createLinearGradient(0, 0, 0, height);
