@@ -17,7 +17,7 @@ export default defineConfig(() => {
           name: 'Bird Shooter - 2D Slingshot Game',
           short_name: 'Bird Shooter',
           description:
-            'Launch cartoon birds, trigger explosive TNT combos, and shatter glass bottles across 20 physics-packed levels.',
+            'Launch cartoon birds, trigger explosive TNT combos, and shatter glass bottles across 60 handcrafted physics-packed levels.',
           theme_color: '#0284c7',
           background_color: '#0f172a',
           display: 'fullscreen',

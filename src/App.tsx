@@ -14,7 +14,14 @@ import { PauseModal } from './components/PauseModal';
 import { HowToPlayModal } from './components/HowToPlayModal';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { AdBanner } from './components/AdBanner';
-import { enterLandscapeFullscreen } from './utils/fullscreen';
+import {
+  enterLandscapeFullscreen,
+  enterLandscapeFullscreenDetailed,
+  isFullscreenActive,
+  isMobileDevice,
+  isPortraitViewport,
+  tryOrientationLockOnly
+} from './utils/fullscreen';
 
 const STORAGE_KEY_PROGRESS = 'bird_shooter_progress_v1';
 const STORAGE_KEY_SETTINGS = 'bird_shooter_settings_v1';
@@ -29,6 +36,12 @@ export default function App() {
   // Screen State
   const [screen, setScreen] = useState<GameScreen>('menu');
   const [showHowTo, setShowHowTo] = useState<boolean>(false);
+  const [isMobilePortrait, setIsMobilePortrait] = useState<boolean>(
+    () => isMobileDevice() && isPortraitViewport()
+  );
+  const [triedAutoLandscape, setTriedAutoLandscape] = useState<boolean>(false);
+  const [rotateHintDismissed, setRotateHintDismissed] = useState<boolean>(false);
+  const userExitedFullscreenRef = useRef<boolean>(false);
 
   // Level & Progress State
   const [currentLevelNum, setCurrentLevelNum] = useState<number>(1);
@@ -80,6 +93,58 @@ export default function App() {
     } catch {
       // Ignore storage errors
     }
+  }, []);
+
+  // 1b. Auto-Landscape Mode on Link Open & First Interaction (Mobile)
+  useEffect(() => {
+    if (!isMobileDevice()) return;
+
+    const updateOrientationState = () => {
+      const portrait = isPortraitViewport();
+      setIsMobilePortrait(portrait);
+      if (!portrait) {
+        setRotateHintDismissed(false);
+        userExitedFullscreenRef.current = false;
+      }
+    };
+
+    updateOrientationState();
+    // Try immediate orientation lock on page open (works in installed PWA / permissive webviews)
+    void tryOrientationLockOnly();
+
+    let isLocking = false;
+    const handleFirstGesture = (e: Event) => {
+      if (!isPortraitViewport() || userExitedFullscreenRef.current || isLocking) return;
+
+      const target = e.target as HTMLElement | null;
+      if (target && target.closest('[data-no-auto-landscape="true"]')) {
+        if (isFullscreenActive()) {
+          userExitedFullscreenRef.current = true;
+        }
+        return;
+      }
+
+      if (isFullscreenActive()) return;
+
+      isLocking = true;
+      void enterLandscapeFullscreenDetailed().then(({ orientationLocked }) => {
+        isLocking = false;
+        setTriedAutoLandscape(true);
+        if (!orientationLocked) {
+          updateOrientationState();
+        }
+      });
+    };
+
+    window.addEventListener('resize', updateOrientationState);
+    window.addEventListener('orientationchange', updateOrientationState);
+    window.addEventListener('click', handleFirstGesture, true);
+
+    return () => {
+      window.removeEventListener('resize', updateOrientationState);
+      window.removeEventListener('orientationchange', updateOrientationState);
+      window.removeEventListener('click', handleFirstGesture, true);
+    };
   }, []);
 
   // Refs to avoid stale closures in engine callbacks
@@ -145,10 +210,8 @@ export default function App() {
 
     setScreen('playing');
 
-    const isMobileTouch =
-      window.matchMedia('(pointer: coarse)').matches ||
-      /android|iphone|ipad|ipod/i.test(navigator.userAgent);
-    if (isMobileTouch) {
+    if (isMobileDevice()) {
+      userExitedFullscreenRef.current = false;
       void enterLandscapeFullscreen();
     }
 
@@ -485,6 +548,50 @@ export default function App() {
         {/* Screen: How To Play Tutorial Modal */}
         {showHowTo && (
           <HowToPlayModal onClose={() => setShowHowTo(false)} />
+        )}
+
+        {/* Mobile Auto-Landscape Prompt Banner (shown only on mobile portrait) */}
+        {isMobilePortrait && !rotateHintDismissed && (
+          <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-sm pointer-events-auto">
+            <div className="flex items-center justify-between gap-2 bg-slate-900/95 border-2 border-amber-400/70 text-white px-3.5 py-2 rounded-2xl shadow-2xl">
+              <button
+                type="button"
+                onClick={() => {
+                  userExitedFullscreenRef.current = false;
+                  void enterLandscapeFullscreenDetailed().then(() => {
+                    setTriedAutoLandscape(true);
+                  });
+                }}
+                className="flex items-center gap-2 text-left flex-1 cursor-pointer"
+              >
+                <span className="text-xl animate-bounce">📱</span>
+                <div className="leading-tight">
+                  <p className="font-cartoon text-xs font-extrabold text-amber-300">
+                    {triedAutoLandscape
+                      ? 'ROTATE PHONE SIDEWAYS'
+                      : 'TAP FOR LANDSCAPE MODE'}
+                  </p>
+                  <p className="text-[10px] text-slate-300 font-medium">
+                    {triedAutoLandscape
+                      ? 'Turn phone horizontally for full widescreen game'
+                      : 'Tap anywhere to auto-rotate into fullscreen landscape'}
+                  </p>
+                </div>
+              </button>
+              <button
+                type="button"
+                data-no-auto-landscape="true"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setRotateHintDismissed(true);
+                }}
+                aria-label="Dismiss rotate prompt"
+                className="px-2 py-1 text-xs font-bold text-slate-400 hover:text-white bg-slate-800 rounded-xl cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+          </div>
         )}
       </div>
       <OfflineIndicator />

@@ -121,6 +121,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
 
           <button
             id="btn-hud-fullscreen"
+            data-no-auto-landscape="true"
             onClick={() => {
               soundManager.playButtonClick();
               void toggleLandscapeFullscreen().then(setIsFullscreen);

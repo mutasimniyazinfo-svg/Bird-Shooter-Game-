@@ -58,7 +58,12 @@ export const LevelSelectModal: React.FC<LevelSelectModalProps> = ({
                 HARD MODE
               </span>
             )}
-            {page >= 2 && (
+            {page === 2 && (
+              <span className="px-1.5 py-0.5 text-[10px] rounded-md bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/40">
+                EXTREME
+              </span>
+            )}
+            {page >= 3 && (
               <span className="px-1.5 py-0.5 text-[10px] rounded-md bg-purple-500/20 text-purple-300 border border-purple-500/40">
                 ENDLESS
               </span>
@@ -75,7 +80,8 @@ export const LevelSelectModal: React.FC<LevelSelectModalProps> = ({
             const isUnlocked = lvl <= highestUnlockedLevel;
             const isCurrent = lvl === currentLevel;
             const isHardTier = lvl >= 21 && lvl <= 40;
-            const isBoss = lvl === 10 || lvl === 20 || lvl === 30 || lvl === 40;
+            const isExtremeTier = lvl >= 41 && lvl <= 60;
+            const isBoss = lvl % 10 === 0 && lvl <= 60;
             const progress = progressMap.get(lvl);
             const stars = progress?.stars || 0;
 
@@ -94,7 +100,9 @@ export const LevelSelectModal: React.FC<LevelSelectModalProps> = ({
                   isCurrent
                     ? 'bg-gradient-to-b from-amber-400 to-amber-600 border-amber-300 text-slate-950 shadow-lg scale-105'
                     : isUnlocked
-                    ? isHardTier
+                    ? isExtremeTier
+                      ? 'bg-gradient-to-b from-fuchsia-600 to-purple-800 border-fuchsia-400 text-white hover:brightness-110'
+                      : isHardTier
                       ? 'bg-gradient-to-b from-rose-500 to-rose-700 border-rose-400 text-white hover:brightness-110'
                       : 'bg-gradient-to-b from-sky-500 to-sky-700 border-sky-400 text-white hover:brightness-110'
                     : 'bg-slate-800/60 border-slate-700 text-slate-600 opacity-60 cursor-not-allowed'
@@ -148,7 +156,7 @@ export const LevelSelectModal: React.FC<LevelSelectModalProps> = ({
           </button>
 
           <span className="text-xs font-bold text-slate-400">
-            PAGE {page + 1} {page === 1 ? '• HARD' : page >= 2 ? '• ENDLESS' : ''}
+            PAGE {page + 1} {page === 1 ? '• HARD' : page === 2 ? '• EXTREME' : page >= 3 ? '• ENDLESS' : ''}
           </span>
 
           <button
