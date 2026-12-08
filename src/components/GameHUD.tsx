@@ -62,7 +62,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
         {/* Left Side: Level & Target Bottles */}
         <div className="flex flex-col gap-1 sm:gap-1.5 pointer-events-auto min-w-0">
           {/* Level Badge */}
-          <div className="flex items-center gap-1.5 sm:gap-2 bg-slate-900/85 backdrop-blur-md px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-2xl border border-slate-700 shadow-md">
+          <div className="flex items-center gap-1.5 sm:gap-2 bg-slate-900/92 px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-2xl border border-slate-700 shadow-md">
             <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-amber-400 font-cartoon shrink-0">
               LVL {levelConfig?.levelNumber || 1}
             </span>
@@ -72,7 +72,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
           </div>
 
           {/* Bottles Target Counter */}
-          <div className="flex items-center gap-1.5 bg-emerald-950/85 backdrop-blur-md px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-2xl border border-emerald-600/50 shadow-md">
+          <div className="flex items-center gap-1.5 bg-emerald-950/92 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-2xl border border-emerald-600/50 shadow-md">
             <span className="text-sm sm:text-base">🍾</span>
             <span className="text-[11px] sm:text-xs font-bold text-emerald-300 font-cartoon">
               <span className="hidden sm:inline">BOTTLES: </span>
@@ -82,7 +82,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
         </div>
 
         {/* Center: Score Board */}
-        <div className="flex flex-col items-center bg-slate-900/85 backdrop-blur-md px-3 py-1 sm:px-4 sm:py-1.5 rounded-2xl border border-slate-700 shadow-md shrink-0">
+        <div className="flex flex-col items-center bg-slate-900/92 px-3 py-1 sm:px-4 sm:py-1.5 rounded-2xl border border-slate-700 shadow-md shrink-0">
           <span className="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-widest text-slate-400">SCORE</span>
           <span className="font-cartoon text-lg sm:text-2xl font-extrabold text-amber-300 leading-tight">
             {score.toLocaleString()}
@@ -97,10 +97,10 @@ export const GameHUD: React.FC<GameHUDProps> = ({
               soundManager.playButtonClick();
               onToggleTrajectory();
             }}
-            className={`p-2 sm:p-2.5 rounded-2xl border backdrop-blur-md transition-all active:scale-90 ${
+            className={`p-2 sm:p-2.5 rounded-2xl border transition-all active:scale-90 ${
               settings.showTrajectory
-                ? 'bg-sky-500/90 text-white border-sky-400 shadow-md'
-                : 'bg-slate-800/80 text-slate-400 border-slate-700'
+                ? 'bg-sky-500/95 text-white border-sky-400 shadow-md'
+                : 'bg-slate-800/92 text-slate-400 border-slate-700'
             }`}
             title="Toggle Trajectory Line"
           >
@@ -148,7 +148,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
       {/* Bottom Bar: Remaining Birds Inventory & Slingshot Guide */}
       <div className="w-full flex items-end justify-between">
         {/* Birds Roster */}
-        <div className="flex items-center gap-2 bg-slate-900/80 backdrop-blur-md p-2 rounded-2xl border border-slate-700 shadow-md pointer-events-auto">
+        <div className="flex items-center gap-2 bg-slate-900/90 p-2 rounded-2xl border border-slate-700 shadow-md pointer-events-auto">
           <span className="text-xs font-bold text-slate-400 font-cartoon px-1">BIRDS:</span>
           <div className="flex items-center gap-1.5">
             {allRemainingBirds.map((bird, idx) => (
@@ -174,7 +174,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
         </div>
 
         {/* Touch Aiming Hint */}
-        <div className="hidden sm:flex items-center gap-2 bg-slate-900/75 backdrop-blur-md px-3 py-1.5 rounded-full border border-slate-700 text-xs text-slate-300">
+        <div className="hidden sm:flex items-center gap-2 bg-slate-900/85 px-3 py-1.5 rounded-full border border-slate-700 text-xs text-slate-300">
           <span>🎯 Drag bird back to shoot • Tap mid-air for ability</span>
         </div>
       </div>

@@ -92,6 +92,13 @@ export default function App() {
   progressListRef.current = progressList;
   const settingsRef = useRef<GameSettings>(settings);
   settingsRef.current = settings;
+  const screenRef = useRef<GameScreen>(screen);
+  screenRef.current = screen;
+  const lastHudStatsRef = useRef<{ broken: number; total: number; birds: number }>({
+    broken: -1,
+    total: -1,
+    birds: -1
+  });
 
   // Save Progress Helper
   const saveProgress = useCallback((newProgressList: LevelProgress[], newHighest: number, newHighScoreVal: number) => {
@@ -240,14 +247,36 @@ export default function App() {
       const deltaSec = Math.min((time - lastTimeRef.current) / 1000, 0.1);
       lastTimeRef.current = time;
 
-      if (engineRef.current && rendererRef.current) {
-        engineRef.current.update(deltaSec);
+      const activeScreen = screenRef.current;
+      const shouldRenderCanvas =
+        activeScreen === 'playing' ||
+        activeScreen === 'paused' ||
+        activeScreen === 'level_win' ||
+        activeScreen === 'level_fail';
+
+      if (engineRef.current && rendererRef.current && shouldRenderCanvas) {
+        if (activeScreen !== 'paused') {
+          engineRef.current.update(deltaSec);
+        }
         rendererRef.current.render(engineRef.current);
 
-        // Sync live HUD state if playing
-        setBottlesBroken(engineRef.current.bottlesBrokenCount);
-        setTotalBottles(engineRef.current.totalBottlesCount);
-        setBirdsUsed(engineRef.current.birdsUsedCount);
+        // Sync live HUD state only when values actually change
+        const broken = engineRef.current.bottlesBrokenCount;
+        const total = engineRef.current.totalBottlesCount;
+        const birds = engineRef.current.birdsUsedCount;
+        const prev = lastHudStatsRef.current;
+        if (broken !== prev.broken) {
+          prev.broken = broken;
+          setBottlesBroken(broken);
+        }
+        if (total !== prev.total) {
+          prev.total = total;
+          setTotalBottles(total);
+        }
+        if (birds !== prev.birds) {
+          prev.birds = birds;
+          setBirdsUsed(birds);
+        }
       }
 
       animationFrameRef.current = requestAnimationFrame(loop);

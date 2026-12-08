@@ -15,20 +15,24 @@ export class GameRenderer {
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
-    const context = canvas.getContext('2d');
+    const context = canvas.getContext('2d', { alpha: false });
     if (!context) throw new Error('Cannot get 2D context');
     this.ctx = context;
     this.handleResize();
   }
 
   public handleResize() {
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const isCoarseMobile =
+      typeof window !== 'undefined' &&
+      (window.matchMedia('(pointer: coarse)').matches || /android|iphone|ipad|ipod/i.test(navigator.userAgent));
+    const maxDpr = isCoarseMobile ? 1.5 : 2;
+    this.dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
     const rect = this.canvas.getBoundingClientRect();
     this.width = rect.width || 1200;
     this.height = rect.height || 675;
 
-    this.canvas.width = this.width * this.dpr;
-    this.canvas.height = this.height * this.dpr;
+    this.canvas.width = Math.round(this.width * this.dpr);
+    this.canvas.height = Math.round(this.height * this.dpr);
 
     this.viewportScale = Math.min(this.width / this.virtualWidth, this.height / this.virtualHeight);
     this.offsetX = (this.width - this.virtualWidth * this.viewportScale) / 2;

@@ -80,6 +80,7 @@ export class GamePhysicsEngine {
   public comboCount: number = 0;
   public lastHitTime: number = 0;
   public levelLoadTime: number = 0;
+  private accumulator: number = 0;
 
   // Settings
   public settings: GameSettings = {
@@ -117,6 +118,7 @@ export class GamePhysicsEngine {
     this.turnEndTimer = 0;
     this.comboCount = 0;
     this.screenShake = 0;
+    this.accumulator = 0;
     this.levelLoadTime = Date.now();
 
     // Reset collections
@@ -802,30 +804,45 @@ export class GamePhysicsEngine {
   // --- Update Loop (Tick) ---
 
   public update(deltaTime: number) {
-    if (!this.isLevelActive) {
-      // Keep updating particles & camera even when paused/finished
-      this.updateParticles(deltaTime);
-      return;
+    const clampedDelta = Math.min(Math.max(deltaTime, 0), 0.06);
+    const fixedStep = 1 / 60;
+    this.accumulator += clampedDelta;
+
+    let subSteps = 0;
+    const maxSubSteps = 4;
+
+    while (this.accumulator >= fixedStep && subSteps < maxSubSteps) {
+      this.accumulator -= fixedStep;
+      subSteps++;
+
+      if (!this.isLevelActive) {
+        this.updateParticles(fixedStep);
+        continue;
+      }
+
+      // Step physics engine at deterministic 60Hz timestep
+      Engine.update(this.engine, 1000 / 60);
+
+      // Update moving platforms
+      this.updateMovingPlatforms();
+
+      // Update active flying birds & camera tracking
+      this.updateActiveBirds(fixedStep);
+
+      // Update camera lerping
+      this.updateCamera();
+
+      // Update visual particles and popups
+      this.updateParticles(fixedStep);
+
+      // Screen shake decay
+      if (this.screenShake > 0) {
+        this.screenShake = Math.max(0, this.screenShake - 0.8);
+      }
     }
 
-    // Step physics engine
-    Engine.update(this.engine, 1000 / 60);
-
-    // Update moving platforms
-    this.updateMovingPlatforms();
-
-    // Update active flying birds & camera tracking
-    this.updateActiveBirds(deltaTime);
-
-    // Update camera lerping
-    this.updateCamera();
-
-    // Update visual particles and popups
-    this.updateParticles(deltaTime);
-
-    // Screen shake decay
-    if (this.screenShake > 0) {
-      this.screenShake = Math.max(0, this.screenShake - 0.8);
+    if (subSteps >= maxSubSteps) {
+      this.accumulator = 0;
     }
   }
 

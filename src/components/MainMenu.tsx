@@ -231,13 +231,15 @@ export const MainMenu: React.FC<MainMenuProps> = ({
         </div>
       </div>
 
-      {/* Bottom Footer Hint (Hidden on very short landscape mobile screens to avoid overflow) */}
-      <div className="hidden md:flex w-full items-center justify-between text-xs font-bold text-slate-700 z-10 bg-white/50 backdrop-blur-xs px-4 py-1.5 rounded-2xl border border-white/40">
+      {/* Bottom Footer Credit */}
+      <div className="flex w-full items-center justify-center sm:justify-between text-[11px] sm:text-xs font-bold text-slate-700 z-10 bg-white/60 backdrop-blur-xs px-3 py-1 sm:px-4 sm:py-1.5 rounded-2xl border border-white/50">
         <span className="flex items-center gap-1.5">
-          <Target className="w-4 h-4 text-emerald-600" />
-          <span>Physics Engine: Matter.js 2D • 60 FPS</span>
+          <Target className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-600 shrink-0" />
+          <span>
+            Created by <strong className="text-slate-900 font-extrabold">Mutasim Niyaz</strong>
+          </span>
         </span>
-        <span className="text-slate-600">
+        <span className="hidden sm:inline text-slate-600">
           Slingshot Aim • Tap mid-air for Bird Abilities
         </span>
       </div>
