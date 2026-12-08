@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Bird Shooter – 2D Physics Slingshot Game</title>
+    <meta
+      name="description"
+      content="Launch cartoon birds, trigger explosive TNT combos, and shatter glass bottles across 20 physics-packed levels in Bird Shooter."
+    />
+
+    <!-- PWA & Mobile App Meta -->
+    <meta name="theme-color" content="#0284c7" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Bird Shooter" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+
+    <!-- OpenGraph Social Share Card -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Bird Shooter" />
+    <meta property="og:title" content="Bird Shooter – 2D Physics Slingshot Game" />
+    <meta
+      property="og:description"
+      content="Launch cartoon birds, trigger explosive TNT combos, and shatter glass bottles across 20 physics-packed levels in Bird Shooter."
+    />
+    <meta property="og:image" content="/og-image.jpg" />
+
+    <!-- Twitter / X Social Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Bird Shooter – 2D Physics Slingshot Game" />
+    <meta
+      name="twitter:description"
+      content="Launch cartoon birds, trigger explosive TNT combos, and shatter glass bottles across 20 physics-packed levels in Bird Shooter."
+    />
+    <meta name="twitter:image" content="/og-image.jpg" />
+
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Bird Shooter",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "All",
+        "description": "Launch cartoon birds, trigger explosive TNT combos, and shatter glass bottles across 20 physics-packed levels in Bird Shooter.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    </script>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  </head>
+  <body class="bg-slate-900 text-slate-100 overflow-hidden select-none touch-none">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,157 @@
+import React from 'react';
+import { RotateCcw, Pause, Eye, Volume2, VolumeX, Home, Sparkles } from 'lucide-react';
+import { BirdData, GameSettings, LevelConfig } from '../types';
+import { soundManager } from '../audio/soundManager';
+
+interface GameHUDProps {
+  levelConfig: LevelConfig | null;
+  score: number;
+  highScore: number;
+  bottlesBroken: number;
+  totalBottles: number;
+  currentBird: BirdData | null;
+  availableBirds: BirdData[];
+  settings: GameSettings;
+  onPause: () => void;
+  onRestart: () => void;
+  onHome: () => void;
+  onToggleTrajectory: () => void;
+  onToggleSound: () => void;
+  onResetCamera: () => void;
+}
+
+export const GameHUD: React.FC<GameHUDProps> = ({
+  levelConfig,
+  score,
+  highScore,
+  bottlesBroken,
+  totalBottles,
+  currentBird,
+  availableBirds,
+  settings,
+  onPause,
+  onRestart,
+  onHome,
+  onToggleTrajectory,
+  onToggleSound,
+  onResetCamera
+}) => {
+  const remainingBottles = Math.max(0, totalBottles - bottlesBroken);
+  const allRemainingBirds = [
+    ...(currentBird ? [currentBird] : []),
+    ...availableBirds
+  ];
+
+  return (
+    <div className="absolute inset-0 pointer-events-none z-20 flex flex-col justify-between p-3 sm:p-5 select-none">
+      {/* Top Header Bar */}
+      <div className="w-full flex items-start justify-between gap-2">
+        {/* Left Side: Level & Target Bottles */}
+        <div className="flex flex-col gap-1.5 pointer-events-auto">
+          {/* Level Badge */}
+          <div className="flex items-center gap-2 bg-slate-900/85 backdrop-blur-md px-3.5 py-1.5 rounded-2xl border border-slate-700 shadow-md">
+            <span className="text-xs font-bold uppercase tracking-wider text-amber-400 font-cartoon">
+              LEVEL {levelConfig?.levelNumber || 1}
+            </span>
+            <span className="text-xs text-slate-300 font-semibold truncate max-w-[120px] sm:max-w-[200px]">
+              {levelConfig?.title}
+            </span>
+          </div>
+
+          {/* Bottles Target Counter */}
+          <div className="flex items-center gap-2 bg-emerald-950/85 backdrop-blur-md px-3 py-1.5 rounded-2xl border border-emerald-600/50 shadow-md">
+            <span className="text-base">🍾</span>
+            <span className="text-xs font-bold text-emerald-300 font-cartoon">
+              BOTTLES: <span className="text-white text-sm">{bottlesBroken}</span> / {totalBottles}
+            </span>
+          </div>
+        </div>
+
+        {/* Center: Score Board */}
+        <div className="flex flex-col items-center bg-slate-900/85 backdrop-blur-md px-4 py-1.5 rounded-2xl border border-slate-700 shadow-md">
+          <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">SCORE</span>
+          <span className="font-cartoon text-xl sm:text-2xl font-extrabold text-amber-300 leading-tight">
+            {score.toLocaleString()}
+          </span>
+        </div>
+
+        {/* Right Side: Control Action Buttons */}
+        <div className="flex items-center gap-1.5 pointer-events-auto">
+          <button
+            id="btn-hud-trajectory"
+            onClick={() => {
+              soundManager.playButtonClick();
+              onToggleTrajectory();
+            }}
+            className={`p-2.5 rounded-2xl border backdrop-blur-md transition-all active:scale-90 ${
+              settings.showTrajectory
+                ? 'bg-sky-500/90 text-white border-sky-400 shadow-md'
+                : 'bg-slate-800/80 text-slate-400 border-slate-700'
+            }`}
+            title="Toggle Trajectory Line"
+          >
+            <Eye className="w-4 h-4" />
+          </button>
+
+          <button
+            id="btn-hud-restart"
+            onClick={() => {
+              soundManager.playButtonClick();
+              onRestart();
+            }}
+            className="p-2.5 bg-amber-500/90 hover:bg-amber-500 text-white border border-amber-400 rounded-2xl shadow-md transition-all active:scale-90"
+            title="Restart Level"
+          >
+            <RotateCcw className="w-4 h-4" />
+          </button>
+
+          <button
+            id="btn-hud-pause"
+            onClick={() => {
+              soundManager.playButtonClick();
+              onPause();
+            }}
+            className="p-2.5 bg-slate-800/90 hover:bg-slate-700 text-white border border-slate-700 rounded-2xl shadow-md transition-all active:scale-90"
+            title="Pause Game"
+          >
+            <Pause className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+
+      {/* Bottom Bar: Remaining Birds Inventory & Slingshot Guide */}
+      <div className="w-full flex items-end justify-between">
+        {/* Birds Roster */}
+        <div className="flex items-center gap-2 bg-slate-900/80 backdrop-blur-md p-2 rounded-2xl border border-slate-700 shadow-md pointer-events-auto">
+          <span className="text-xs font-bold text-slate-400 font-cartoon px-1">BIRDS:</span>
+          <div className="flex items-center gap-1.5">
+            {allRemainingBirds.map((bird, idx) => (
+              <div
+                key={bird.id}
+                className="relative w-8 h-8 rounded-full border-2 border-slate-900 flex items-center justify-center shadow-sm"
+                style={{ backgroundColor: bird.color }}
+                title={`${bird.name} (${bird.abilityName})`}
+              >
+                {/* Tiny eye icon */}
+                <div className="w-2.5 h-2.5 bg-white rounded-full border border-slate-900 flex items-center justify-center">
+                  <div className="w-1 h-1 bg-slate-900 rounded-full" />
+                </div>
+                {idx === 0 && (
+                  <span className="absolute -top-2 -right-1 flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500" />
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Touch Aiming Hint */}
+        <div className="hidden sm:flex items-center gap-2 bg-slate-900/75 backdrop-blur-md px-3 py-1.5 rounded-full border border-slate-700 text-xs text-slate-300">
+          <span>🎯 Drag bird back to shoot • Tap mid-air for ability</span>
+        </div>
+      </div>
+    </div>
+  );
+};

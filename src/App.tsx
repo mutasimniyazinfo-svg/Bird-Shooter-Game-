@@ -1,0 +1,454 @@
+import React, { useEffect, useRef, useState, useCallback } from 'react';
+import { GamePhysicsEngine } from './game/physicsEngine';
+import { GameRenderer } from './game/renderer';
+import { generateLevel } from './game/levelGenerator';
+import { GameScreen, GameSettings, LevelConfig, LevelProgress } from './types';
+import { soundManager } from './audio/soundManager';
+import { MainMenu } from './components/MainMenu';
+import { GameHUD } from './components/GameHUD';
+import { LevelWinModal } from './components/LevelWinModal';
+import { LevelFailModal } from './components/LevelFailModal';
+import { LevelSelectModal } from './components/LevelSelectModal';
+import { SettingsModal } from './components/SettingsModal';
+import { PauseModal } from './components/PauseModal';
+import { HowToPlayModal } from './components/HowToPlayModal';
+import { OfflineIndicator } from './components/OfflineIndicator';
+
+const STORAGE_KEY_PROGRESS = 'bird_shooter_progress_v1';
+const STORAGE_KEY_SETTINGS = 'bird_shooter_settings_v1';
+
+export default function App() {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const engineRef = useRef<GamePhysicsEngine | null>(null);
+  const rendererRef = useRef<GameRenderer | null>(null);
+  const animationFrameRef = useRef<number | null>(null);
+  const lastTimeRef = useRef<number>(performance.now());
+
+  // Screen State
+  const [screen, setScreen] = useState<GameScreen>('menu');
+  const [showHowTo, setShowHowTo] = useState<boolean>(false);
+
+  // Level & Progress State
+  const [currentLevelNum, setCurrentLevelNum] = useState<number>(1);
+  const [currentLevelConfig, setCurrentLevelConfig] = useState<LevelConfig | null>(null);
+  const [highestUnlockedLevel, setHighestUnlockedLevel] = useState<number>(1);
+  const [progressList, setProgressList] = useState<LevelProgress[]>([]);
+  const [totalScore, setTotalScore] = useState<number>(0);
+  const [levelScore, setLevelScore] = useState<number>(0);
+  const [highScore, setHighScore] = useState<number>(0);
+
+  // In-Game Live Stats (synced with physics engine)
+  const [bottlesBroken, setBottlesBroken] = useState<number>(0);
+  const [totalBottles, setTotalBottles] = useState<number>(0);
+  const [birdsUsed, setBirdsUsed] = useState<number>(0);
+  const [winStars, setWinStars] = useState<number>(1);
+  const [isNewHighScore, setIsNewHighScore] = useState<boolean>(false);
+
+  // Settings State
+  const [settings, setSettings] = useState<GameSettings>({
+    soundEnabled: true,
+    musicEnabled: true,
+    soundVolume: 0.8,
+    musicVolume: 0.4,
+    showTrajectory: true,
+    vibration: true
+  });
+
+  // 1. Load Stored Data
+  useEffect(() => {
+    try {
+      const savedProgress = localStorage.getItem(STORAGE_KEY_PROGRESS);
+      if (savedProgress) {
+        const parsed = JSON.parse(savedProgress) as {
+          highestUnlockedLevel: number;
+          progressList: LevelProgress[];
+          highScore: number;
+        };
+        if (parsed.highestUnlockedLevel) setHighestUnlockedLevel(parsed.highestUnlockedLevel);
+        if (parsed.progressList) setProgressList(parsed.progressList);
+        if (parsed.highScore) setHighScore(parsed.highScore);
+      }
+
+      const savedSettings = localStorage.getItem(STORAGE_KEY_SETTINGS);
+      if (savedSettings) {
+        const parsed = JSON.parse(savedSettings) as GameSettings;
+        setSettings(parsed);
+        soundManager.updateSettings(parsed);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  // Refs to avoid stale closures in engine callbacks
+  const currentLevelNumRef = useRef<number>(currentLevelNum);
+  currentLevelNumRef.current = currentLevelNum;
+  const highScoreRef = useRef<number>(highScore);
+  highScoreRef.current = highScore;
+  const highestUnlockedLevelRef = useRef<number>(highestUnlockedLevel);
+  highestUnlockedLevelRef.current = highestUnlockedLevel;
+  const progressListRef = useRef<LevelProgress[]>(progressList);
+  progressListRef.current = progressList;
+  const settingsRef = useRef<GameSettings>(settings);
+  settingsRef.current = settings;
+
+  // Save Progress Helper
+  const saveProgress = useCallback((newProgressList: LevelProgress[], newHighest: number, newHighScoreVal: number) => {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY_PROGRESS,
+        JSON.stringify({
+          highestUnlockedLevel: newHighest,
+          progressList: newProgressList,
+          highScore: newHighScoreVal
+        })
+      );
+    } catch {
+      // Ignore
+    }
+  }, []);
+
+  // Save Settings Helper
+  const saveSettings = useCallback((newSettings: GameSettings) => {
+    try {
+      localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(newSettings));
+    } catch {
+      // Ignore
+    }
+  }, []);
+
+  // 2. Start or Load a Level
+  const startLevel = useCallback((levelNum: number) => {
+    setCurrentLevelNum(levelNum);
+    currentLevelNumRef.current = levelNum;
+
+    const config = generateLevel(levelNum);
+    setCurrentLevelConfig(config);
+    setLevelScore(0);
+    setBottlesBroken(0);
+    setTotalBottles(config.bottles.length);
+    setBirdsUsed(0);
+    setIsNewHighScore(false);
+
+    if (engineRef.current) {
+      engineRef.current.loadLevel(config, settingsRef.current);
+    }
+
+    setScreen('playing');
+
+    if (settingsRef.current.musicEnabled) {
+      soundManager.startMusic();
+    }
+  }, []);
+
+  // 3. Initialize Game Engine and Renderer ONCE on Mount
+  useEffect(() => {
+    if (!canvasRef.current) return;
+
+    const canvas = canvasRef.current;
+    const engine = new GamePhysicsEngine();
+    const renderer = new GameRenderer(canvas);
+
+    engineRef.current = engine;
+    rendererRef.current = renderer;
+
+    // Callbacks from physics engine
+    engine.onScoreUpdate = (newScore) => {
+      setLevelScore(newScore);
+    };
+
+    engine.onLevelComplete = (finalScore, earnedStars) => {
+      setWinStars(earnedStars);
+      setLevelScore(finalScore);
+
+      const lvlNum = currentLevelNumRef.current;
+      const currentHigh = highScoreRef.current;
+      const highest = highestUnlockedLevelRef.current;
+      const prevProgress = progressListRef.current;
+
+      // Check High Score
+      const isNew = finalScore > currentHigh;
+      if (isNew) {
+        setIsNewHighScore(true);
+        setHighScore(finalScore);
+      } else {
+        setIsNewHighScore(false);
+      }
+
+      // Update progress
+      const existingIdx = prevProgress.findIndex((p) => p.levelNumber === lvlNum);
+      let updated: LevelProgress[];
+      if (existingIdx >= 0) {
+        updated = [...prevProgress];
+        updated[existingIdx] = {
+          levelNumber: lvlNum,
+          stars: Math.max(updated[existingIdx].stars, earnedStars),
+          highScore: Math.max(updated[existingIdx].highScore, finalScore),
+          completed: true
+        };
+      } else {
+        updated = [
+          ...prevProgress,
+          {
+            levelNumber: lvlNum,
+            stars: earnedStars,
+            highScore: finalScore,
+            completed: true
+          }
+        ];
+      }
+
+      const nextHighest = Math.max(highest, lvlNum + 1);
+      setHighestUnlockedLevel(nextHighest);
+      setProgressList(updated);
+      saveProgress(updated, nextHighest, Math.max(currentHigh, finalScore));
+
+      setScreen('level_win');
+    };
+
+    engine.onLevelFailed = () => {
+      setScreen('level_fail');
+    };
+
+    // Resize Handler with ResizeObserver
+    const resizeObserver = new ResizeObserver(() => {
+      if (rendererRef.current) {
+        rendererRef.current.handleResize();
+      }
+    });
+    resizeObserver.observe(canvas);
+
+    const handleWindowResize = () => {
+      if (rendererRef.current) {
+        rendererRef.current.handleResize();
+      }
+    };
+    window.addEventListener('resize', handleWindowResize);
+    renderer.handleResize();
+
+    // Start Animation Loop
+    lastTimeRef.current = performance.now();
+    const loop = (time: number) => {
+      const deltaSec = Math.min((time - lastTimeRef.current) / 1000, 0.1);
+      lastTimeRef.current = time;
+
+      if (engineRef.current && rendererRef.current) {
+        engineRef.current.update(deltaSec);
+        rendererRef.current.render(engineRef.current);
+
+        // Sync live HUD state if playing
+        setBottlesBroken(engineRef.current.bottlesBrokenCount);
+        setTotalBottles(engineRef.current.totalBottlesCount);
+        setBirdsUsed(engineRef.current.birdsUsedCount);
+      }
+
+      animationFrameRef.current = requestAnimationFrame(loop);
+    };
+
+    animationFrameRef.current = requestAnimationFrame(loop);
+
+    return () => {
+      resizeObserver.disconnect();
+      window.removeEventListener('resize', handleWindowResize);
+      if (animationFrameRef.current !== null) {
+        cancelAnimationFrame(animationFrameRef.current);
+      }
+    };
+  }, [saveProgress]);
+
+  // 4. Touch & Pointer Coordinates Conversion Helper
+  const getCanvasWorldCoords = useCallback((e: React.PointerEvent<HTMLCanvasElement>) => {
+    const canvas = canvasRef.current;
+    const engine = engineRef.current;
+    const renderer = rendererRef.current;
+    if (!canvas || !engine || !renderer) return { x: 0, y: 0 };
+
+    const rect = canvas.getBoundingClientRect();
+    const screenX = e.clientX - rect.left;
+    const screenY = e.clientY - rect.top;
+
+    return renderer.screenToWorld(screenX, screenY, engine.camera);
+  }, []);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (screen !== 'playing') return;
+    (e.target as HTMLElement).setPointerCapture(e.pointerId);
+    const { x, y } = getCanvasWorldCoords(e);
+    if (engineRef.current) {
+      engineRef.current.handleTouchStart(x, y);
+    }
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (screen !== 'playing') return;
+    const { x, y } = getCanvasWorldCoords(e);
+    if (engineRef.current) {
+      engineRef.current.handleTouchMove(x, y);
+    }
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (screen !== 'playing') return;
+    try {
+      (e.target as HTMLElement).releasePointerCapture(e.pointerId);
+    } catch {
+      // Ignore
+    }
+    if (engineRef.current) {
+      engineRef.current.handleTouchEnd();
+    }
+  };
+
+  // Update Settings Handler
+  const handleUpdateSettings = (newSettingsPart: Partial<GameSettings>) => {
+    const updated = { ...settings, ...newSettingsPart };
+    setSettings(updated);
+    saveSettings(updated);
+    soundManager.updateSettings(updated);
+    if (engineRef.current) {
+      engineRef.current.settings = updated;
+    }
+  };
+
+  const handleResetData = () => {
+    localStorage.removeItem(STORAGE_KEY_PROGRESS);
+    setHighestUnlockedLevel(1);
+    setProgressList([]);
+    setHighScore(0);
+    setCurrentLevelNum(1);
+  };
+
+  const totalStarsCount = progressList.reduce((sum, p) => sum + p.stars, 0);
+
+  return (
+    <div className="relative w-screen h-screen overflow-hidden bg-slate-950 select-none flex items-center justify-center p-0 md:p-1 lg:p-2">
+      {/* 16:9 Widescreen Master Game Stage */}
+      <div className="relative w-full h-full max-w-[calc(100vh*16/9)] max-h-[calc(100vw*9/16)] aspect-video overflow-hidden shadow-2xl bg-slate-900 md:rounded-2xl border border-slate-800 flex items-center justify-center">
+        {/* Main Physics & Rendering Canvas */}
+        <canvas
+          id="game-canvas"
+          ref={canvasRef}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+          className="w-full h-full cursor-crosshair touch-none block"
+        />
+
+        {/* Screen: Main Menu (16:9 HD) */}
+        {screen === 'menu' && (
+          <MainMenu
+            currentLevel={highestUnlockedLevel}
+            highScore={highScore}
+            totalStars={totalStarsCount}
+            progressList={progressList}
+            settings={settings}
+            onPlay={() => startLevel(highestUnlockedLevel)}
+            onOpenLevelSelect={() => setScreen('level_select')}
+            onOpenSettings={() => setScreen('settings')}
+            onOpenHowToPlay={() => setShowHowTo(true)}
+            onToggleSound={() => handleUpdateSettings({ soundEnabled: !settings.soundEnabled })}
+          />
+        )}
+
+        {/* Screen: In-Game HUD Overlay */}
+        {screen === 'playing' && (
+          <GameHUD
+            levelConfig={currentLevelConfig}
+            score={levelScore}
+            highScore={highScore}
+            bottlesBroken={bottlesBroken}
+            totalBottles={totalBottles}
+            currentBird={engineRef.current?.currentBird || null}
+            availableBirds={engineRef.current?.availableBirds || []}
+            settings={settings}
+            onPause={() => setScreen('paused')}
+            onRestart={() => startLevel(currentLevelNum)}
+            onHome={() => {
+              soundManager.stopMusic();
+              setScreen('menu');
+            }}
+            onToggleTrajectory={() => handleUpdateSettings({ showTrajectory: !settings.showTrajectory })}
+            onToggleSound={() => handleUpdateSettings({ soundEnabled: !settings.soundEnabled })}
+            onResetCamera={() => {
+              if (engineRef.current) {
+                engineRef.current.camera.targetX = 0;
+                engineRef.current.camera.targetY = 0;
+                engineRef.current.camera.targetZoom = 1.0;
+              }
+            }}
+          />
+        )}
+
+        {/* Screen: Level Complete Modal */}
+        {screen === 'level_win' && (
+          <LevelWinModal
+            levelNumber={currentLevelNum}
+            score={levelScore}
+            stars={winStars}
+            bottlesBroken={bottlesBroken}
+            birdsUsed={birdsUsed}
+            isNewHighScore={isNewHighScore}
+            onNextLevel={() => startLevel(currentLevelNum + 1)}
+            onReplay={() => startLevel(currentLevelNum)}
+            onLevelSelect={() => setScreen('level_select')}
+          />
+        )}
+
+        {/* Screen: Level Failed Modal */}
+        {screen === 'level_fail' && (
+          <LevelFailModal
+            levelNumber={currentLevelNum}
+            bottlesRemaining={Math.max(0, totalBottles - bottlesBroken)}
+            totalBottles={totalBottles}
+            onRetry={() => startLevel(currentLevelNum)}
+            onLevelSelect={() => setScreen('level_select')}
+          />
+        )}
+
+        {/* Screen: Level Select Modal */}
+        {screen === 'level_select' && (
+          <LevelSelectModal
+            currentLevel={currentLevelNum}
+            highestUnlockedLevel={highestUnlockedLevel}
+            progressList={progressList}
+            onSelectLevel={(lvl) => startLevel(lvl)}
+            onClose={() => setScreen('menu')}
+          />
+        )}
+
+        {/* Screen: Settings Modal */}
+        {screen === 'settings' && (
+          <SettingsModal
+            settings={settings}
+            onUpdateSettings={handleUpdateSettings}
+            onResetData={handleResetData}
+            onClose={() => setScreen('menu')}
+          />
+        )}
+
+        {/* Screen: Pause Modal */}
+        {screen === 'paused' && (
+          <PauseModal
+            levelNumber={currentLevelNum}
+            settings={settings}
+            onResume={() => setScreen('playing')}
+            onRestart={() => startLevel(currentLevelNum)}
+            onLevelSelect={() => setScreen('level_select')}
+            onHome={() => {
+              soundManager.stopMusic();
+              setScreen('menu');
+            }}
+            onToggleSound={() => handleUpdateSettings({ soundEnabled: !settings.soundEnabled })}
+          />
+        )}
+
+        {/* Screen: How To Play Tutorial Modal */}
+        {showHowTo && (
+          <HowToPlayModal onClose={() => setShowHowTo(false)} />
+        )}
+      </div>
+      <OfflineIndicator />
+    </div>
+  );
+}
