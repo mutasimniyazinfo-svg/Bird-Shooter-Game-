@@ -650,6 +650,63 @@ export class GameRenderer {
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('TNT', 0, 0);
+      } else if (material === 'metal') {
+        // Reinforced Steel Armor Block
+        const grad = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
+        grad.addColorStop(0, def.isStatic ? '#475569' : '#64748B');
+        grad.addColorStop(0.5, def.isStatic ? '#334155' : '#94A3B8');
+        grad.addColorStop(1, '#1E293B');
+        ctx.fillStyle = grad;
+        ctx.fillRect(-w / 2, -h / 2, w, h);
+        ctx.strokeStyle = def.isStatic ? '#0F172A' : '#334155';
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(-w / 2, -h / 2, w, h);
+
+        // Metallic sheen stripe
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+        ctx.fillRect(-w / 2 + 3, -h / 2 + 3, Math.max(4, w - 6), Math.min(5, h * 0.25));
+
+        // Corner steel rivets
+        ctx.fillStyle = def.isStatic ? '#F59E0B' : '#CBD5E1';
+        if (w >= 20 && h >= 14) {
+          [-w / 2 + 5, w / 2 - 5].forEach((rx) => {
+            [-h / 2 + 5, h / 2 - 5].forEach((ry) => {
+              ctx.beginPath();
+              ctx.arc(rx, ry, 2, 0, Math.PI * 2);
+              ctx.fill();
+            });
+          });
+        }
+      } else if (material === 'mushroom') {
+        // Bouncy Spring Pad (Mushroom Trampoline)
+        ctx.fillStyle = '#DB2777';
+        ctx.beginPath();
+        ctx.roundRect(-w / 2, -h / 2, w, h, Math.min(12, h / 2));
+        ctx.fill();
+        ctx.strokeStyle = '#831843';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        // Top glowing bounce cushion
+        ctx.fillStyle = '#F472B6';
+        ctx.beginPath();
+        ctx.roundRect(-w / 2 + 3, -h / 2 + 2, w - 6, h * 0.45, Math.min(8, h / 3));
+        ctx.fill();
+
+        // White spots & bounce chevron
+        ctx.fillStyle = '#FDF2F8';
+        ctx.beginPath();
+        ctx.arc(-w * 0.25, 0, 2.5, 0, Math.PI * 2);
+        ctx.arc(w * 0.25, 0, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-5, 2);
+        ctx.lineTo(0, -3);
+        ctx.lineTo(5, 2);
+        ctx.stroke();
       }
 
       // Damage Cracks Overlay

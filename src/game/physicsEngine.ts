@@ -177,8 +177,16 @@ export class GamePhysicsEngine {
       } else if (obs.material === 'tnt') {
         density = 0.001;
         health = 20;
+      } else if (obs.material === 'metal') {
+        density = 0.0055;
+        health = 550;
+        friction = 0.6;
+        restitution = 0.25;
       } else if (obs.material === 'mushroom') {
-        restitution = 0.95;
+        density = 0.002;
+        health = 9999;
+        friction = 0.1;
+        restitution = 1.05;
       }
 
       const body = Bodies.rectangle(obs.x, obs.y, obs.width, obs.height, {
@@ -609,6 +617,14 @@ export class GamePhysicsEngine {
           } else if (obsItem.def.material === 'ice') {
             soundManager.playGlassHit(1.5);
             this.damageObstacle(obsId, energy * 5.0 * multiplier);
+          } else if (obsItem.def.material === 'metal') {
+            soundManager.playStoneHit();
+            if (!obsItem.def.isStatic) {
+              this.damageObstacle(obsId, energy * 0.45 * multiplier);
+            }
+          } else if (obsItem.def.material === 'mushroom') {
+            soundManager.playLaunch();
+            this.spawnFeatherPuff(obsItem.body.position.x, obsItem.body.position.y - 10, '#F472B6', 10);
           }
         }
       }
@@ -723,6 +739,9 @@ export class GamePhysicsEngine {
       } else if (item.def.material === 'ice') {
         soundManager.playGlassBreak();
         this.spawnGlassFragments(item.body.position.x, item.body.position.y, 'ice');
+      } else if (item.def.material === 'metal') {
+        soundManager.playStoneHit();
+        this.spawnStoneFragments(item.body.position.x, item.body.position.y);
       }
 
       this.score += 25;

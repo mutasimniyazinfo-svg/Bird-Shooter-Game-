@@ -49,11 +49,23 @@ export const LevelSelectModal: React.FC<LevelSelectModalProps> = ({
           </button>
         </div>
 
-        {/* Biome indicator for current page */}
+        {/* Mode & Biome indicator for current page */}
         <div className="flex items-center justify-between my-2 px-1 text-xs text-slate-400 font-bold uppercase tracking-wider">
-          <span>Levels {startLevel} – {endLevel}</span>
+          <span className="flex items-center gap-1.5">
+            <span>Levels {startLevel} – {endLevel}</span>
+            {page === 1 && (
+              <span className="px-1.5 py-0.5 text-[10px] rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/40">
+                HARD MODE
+              </span>
+            )}
+            {page >= 2 && (
+              <span className="px-1.5 py-0.5 text-[10px] rounded-md bg-purple-500/20 text-purple-300 border border-purple-500/40">
+                ENDLESS
+              </span>
+            )}
+          </span>
           <span className="text-amber-400 font-cartoon">
-            Biome: {biomes[Math.floor((startLevel - 1) / 5) % biomes.length]}
+            Biome: {biomes[Math.floor((startLevel - 1) / 4) % biomes.length]}
           </span>
         </div>
 
@@ -62,6 +74,8 @@ export const LevelSelectModal: React.FC<LevelSelectModalProps> = ({
           {Array.from({ length: levelsPerPage }, (_, i) => startLevel + i).map((lvl) => {
             const isUnlocked = lvl <= highestUnlockedLevel;
             const isCurrent = lvl === currentLevel;
+            const isHardTier = lvl >= 21 && lvl <= 40;
+            const isBoss = lvl === 10 || lvl === 20 || lvl === 30 || lvl === 40;
             const progress = progressMap.get(lvl);
             const stars = progress?.stars || 0;
 
@@ -80,10 +94,17 @@ export const LevelSelectModal: React.FC<LevelSelectModalProps> = ({
                   isCurrent
                     ? 'bg-gradient-to-b from-amber-400 to-amber-600 border-amber-300 text-slate-950 shadow-lg scale-105'
                     : isUnlocked
-                    ? 'bg-gradient-to-b from-sky-500 to-sky-700 border-sky-400 text-white hover:brightness-110'
+                    ? isHardTier
+                      ? 'bg-gradient-to-b from-rose-500 to-rose-700 border-rose-400 text-white hover:brightness-110'
+                      : 'bg-gradient-to-b from-sky-500 to-sky-700 border-sky-400 text-white hover:brightness-110'
                     : 'bg-slate-800/60 border-slate-700 text-slate-600 opacity-60 cursor-not-allowed'
                 }`}
               >
+                {isBoss && (
+                  <span className="absolute -top-1.5 right-1 px-1 py-0.2 bg-amber-400 text-slate-950 text-[8px] font-extrabold rounded uppercase shadow">
+                    BOSS
+                  </span>
+                )}
                 {isUnlocked ? (
                   <>
                     <span className="font-cartoon text-lg sm:text-xl font-extrabold leading-none mb-1">
@@ -126,7 +147,9 @@ export const LevelSelectModal: React.FC<LevelSelectModalProps> = ({
             <span>PREV</span>
           </button>
 
-          <span className="text-xs font-bold text-slate-400">PAGE {page + 1}</span>
+          <span className="text-xs font-bold text-slate-400">
+            PAGE {page + 1} {page === 1 ? '• HARD' : page >= 2 ? '• ENDLESS' : ''}
+          </span>
 
           <button
             id="btn-next-page"

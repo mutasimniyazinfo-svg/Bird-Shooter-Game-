@@ -148,7 +148,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
           </div>
 
           <p className="text-slate-800 font-bold text-[11px] sm:text-xs md:text-sm tracking-wide bg-white/70 backdrop-blur-sm px-3 py-1 rounded-xl shadow-sm mb-2">
-            Shatter bottles, trigger explosive TNT combos & conquer all 20 physics levels!
+            Shatter bottles, trigger explosive TNT combos & conquer 40 handcrafted physics levels!
           </p>
 
           {/* Bird Squad Preview Badges */}
