@@ -13,6 +13,7 @@ import { SettingsModal } from './components/SettingsModal';
 import { PauseModal } from './components/PauseModal';
 import { HowToPlayModal } from './components/HowToPlayModal';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { AdBanner } from './components/AdBanner';
 import { enterLandscapeFullscreen } from './utils/fullscreen';
 
 const STORAGE_KEY_PROGRESS = 'bird_shooter_progress_v1';
@@ -358,9 +359,10 @@ export default function App() {
   const totalStarsCount = progressList.reduce((sum, p) => sum + p.stars, 0);
 
   return (
-    <div className="relative w-screen h-dvh overflow-hidden bg-slate-950 select-none flex items-center justify-center">
+    <div className="relative w-screen h-dvh overflow-hidden bg-slate-950 select-none flex flex-col">
+      <AdBanner />
       {/* Responsive Full-Viewport Game Stage (GameRenderer scales 16:9 canvas inside) */}
-      <div className="relative w-full h-full overflow-hidden bg-slate-900 flex items-center justify-center">
+      <div className="relative w-full flex-1 min-h-0 overflow-hidden bg-slate-900 flex items-center justify-center">
         {/* Main Physics & Rendering Canvas */}
         <canvas
           id="game-canvas"
