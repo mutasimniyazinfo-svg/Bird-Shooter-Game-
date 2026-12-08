@@ -4,13 +4,13 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/((?!assets/|pwa-|apple-touch-icon|favicon|icon|og-image|robots\\.txt|manifest\\.webmanifest|sw\\.js|workbox-).*)",
+      "source": "/((?!assets/|pwa-|apple-touch-icon|favicon|icon|og-image|ad-banner\\.html|robots\\.txt|sitemap\\.xml|manifest\\.webmanifest|sw\\.js|workbox-).*)",
       "destination": "/index.html"
     }
   ],
   "headers": [
     {
-      "source": "/(sw\\.js|manifest\\.webmanifest)",
+      "source": "/(sw\\.js|manifest\\.webmanifest|ad-banner\\.html)",
       "headers": [
         {
           "key": "Cache-Control",
