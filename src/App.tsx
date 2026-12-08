@@ -13,6 +13,7 @@ import { SettingsModal } from './components/SettingsModal';
 import { PauseModal } from './components/PauseModal';
 import { HowToPlayModal } from './components/HowToPlayModal';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { enterLandscapeFullscreen } from './utils/fullscreen';
 
 const STORAGE_KEY_PROGRESS = 'bird_shooter_progress_v1';
 const STORAGE_KEY_SETTINGS = 'bird_shooter_settings_v1';
@@ -135,6 +136,13 @@ export default function App() {
     }
 
     setScreen('playing');
+
+    const isMobileTouch =
+      window.matchMedia('(pointer: coarse)').matches ||
+      /android|iphone|ipad|ipod/i.test(navigator.userAgent);
+    if (isMobileTouch) {
+      void enterLandscapeFullscreen();
+    }
 
     if (settingsRef.current.musicEnabled) {
       soundManager.startMusic();

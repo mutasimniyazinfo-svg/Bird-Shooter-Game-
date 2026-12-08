@@ -20,7 +20,8 @@ export default defineConfig(() => {
             'Launch cartoon birds, trigger explosive TNT combos, and shatter glass bottles across 20 physics-packed levels.',
           theme_color: '#0284c7',
           background_color: '#0f172a',
-          display: 'standalone',
+          display: 'fullscreen',
+          orientation: 'landscape',
           start_url: '/',
           scope: '/',
           icons: [

@@ -1,7 +1,8 @@
-import React from 'react';
-import { RotateCcw, Pause, Eye, Volume2, VolumeX, Home, Sparkles } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { RotateCcw, Pause, Eye, Maximize2, Minimize2 } from 'lucide-react';
 import { BirdData, GameSettings, LevelConfig } from '../types';
 import { soundManager } from '../audio/soundManager';
+import { isFullscreenActive, toggleLandscapeFullscreen } from '../utils/fullscreen';
 
 interface GameHUDProps {
   levelConfig: LevelConfig | null;
@@ -36,7 +37,19 @@ export const GameHUD: React.FC<GameHUDProps> = ({
   onToggleSound,
   onResetCamera
 }) => {
-  const remainingBottles = Math.max(0, totalBottles - bottlesBroken);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    const onFsChange = () => setIsFullscreen(isFullscreenActive());
+    onFsChange();
+    document.addEventListener('fullscreenchange', onFsChange);
+    document.addEventListener('webkitfullscreenchange', onFsChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFsChange);
+      document.removeEventListener('webkitfullscreenchange', onFsChange);
+    };
+  }, []);
+
   const allRemainingBirds = [
     ...(currentBird ? [currentBird] : []),
     ...availableBirds
@@ -107,12 +120,24 @@ export const GameHUD: React.FC<GameHUDProps> = ({
           </button>
 
           <button
+            id="btn-hud-fullscreen"
+            onClick={() => {
+              soundManager.playButtonClick();
+              void toggleLandscapeFullscreen().then(setIsFullscreen);
+            }}
+            className="p-2 sm:p-2.5 bg-slate-800/90 hover:bg-slate-700 text-white border border-slate-700 rounded-2xl shadow-md transition-all active:scale-90 cursor-pointer"
+            title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen Landscape'}
+          >
+            {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+          </button>
+
+          <button
             id="btn-hud-pause"
             onClick={() => {
               soundManager.playButtonClick();
               onPause();
             }}
-            className="p-2 sm:p-2.5 bg-slate-800/90 hover:bg-slate-700 text-white border border-slate-700 rounded-2xl shadow-md transition-all active:scale-90"
+            className="p-2 sm:p-2.5 bg-slate-800/90 hover:bg-slate-700 text-white border border-slate-700 rounded-2xl shadow-md transition-all active:scale-90 cursor-pointer"
             title="Pause Game"
           >
             <Pause className="w-4 h-4" />

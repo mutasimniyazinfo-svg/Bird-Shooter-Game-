@@ -30,11 +30,11 @@ export const LevelSelectModal: React.FC<LevelSelectModalProps> = ({
   const biomes = ['Field (Meadow)', 'Desert (Sahara)', 'Forest (Deep Woods)', 'Snow (Arctic)', 'City (Twilight)', 'Space (Cosmos)'];
 
   return (
-    <div className="absolute inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-fade-in">
-      <div className="w-full max-w-lg bg-gradient-to-b from-slate-800 to-slate-900 border-2 border-slate-700 rounded-3xl p-5 sm:p-6 shadow-2xl flex flex-col max-h-[90vh]">
+    <div className="absolute inset-0 z-40 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/80 backdrop-blur-md animate-fade-in">
+      <div className="w-full max-w-lg max-h-[94dvh] bg-gradient-to-b from-slate-800 to-slate-900 border-2 border-slate-700 rounded-3xl p-3.5 sm:p-5 shadow-2xl flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-slate-700">
-          <h2 className="text-2xl sm:text-3xl font-extrabold font-cartoon text-white flex items-center gap-2">
+        <div className="flex items-center justify-between pb-2 border-b border-slate-700">
+          <h2 className="text-xl sm:text-2xl font-extrabold font-cartoon text-white flex items-center gap-2">
             <span>SELECT LEVEL</span>
           </h2>
           <button
@@ -43,14 +43,14 @@ export const LevelSelectModal: React.FC<LevelSelectModalProps> = ({
               soundManager.playButtonClick();
               onClose();
             }}
-            className="p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-2xl transition-all"
+            className="p-1.5 sm:p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-2xl transition-all cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Biome indicator for current page */}
-        <div className="flex items-center justify-between my-3 px-1 text-xs text-slate-400 font-bold uppercase tracking-wider">
+        <div className="flex items-center justify-between my-2 px-1 text-xs text-slate-400 font-bold uppercase tracking-wider">
           <span>Levels {startLevel} – {endLevel}</span>
           <span className="text-amber-400 font-cartoon">
             Biome: {biomes[Math.floor((startLevel - 1) / 5) % biomes.length]}
@@ -58,7 +58,7 @@ export const LevelSelectModal: React.FC<LevelSelectModalProps> = ({
         </div>
 
         {/* Level Grid */}
-        <div className="grid grid-cols-4 sm:grid-cols-5 gap-2.5 sm:gap-3 py-2 overflow-y-auto flex-1 custom-scrollbar">
+        <div className="grid grid-cols-4 sm:grid-cols-5 gap-2 py-1 overflow-y-auto flex-1 custom-scrollbar">
           {Array.from({ length: levelsPerPage }, (_, i) => startLevel + i).map((lvl) => {
             const isUnlocked = lvl <= highestUnlockedLevel;
             const isCurrent = lvl === currentLevel;

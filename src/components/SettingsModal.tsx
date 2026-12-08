@@ -17,11 +17,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onClose
 }) => {
   return (
-    <div className="absolute inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-fade-in select-none">
-      <div className="w-full max-w-sm max-h-[92dvh] overflow-y-auto bg-gradient-to-b from-slate-800 to-slate-900 border-2 border-slate-700 rounded-3xl p-6 shadow-2xl flex flex-col gap-4">
+    <div className="absolute inset-0 z-40 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/80 backdrop-blur-md animate-fade-in select-none">
+      <div className="w-full max-w-sm sm:max-w-xl max-h-[94dvh] overflow-y-auto bg-gradient-to-b from-slate-800 to-slate-900 border-2 border-slate-700 rounded-3xl p-4 sm:p-5 shadow-2xl flex flex-col gap-3">
         {/* Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-slate-700">
-          <h2 className="text-2xl font-extrabold font-cartoon text-white">
+        <div className="flex items-center justify-between pb-2 border-b border-slate-700">
+          <h2 className="text-xl sm:text-2xl font-extrabold font-cartoon text-white">
             SETTINGS
           </h2>
           <button
@@ -30,150 +30,152 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               soundManager.playButtonClick();
               onClose();
             }}
-            className="p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-2xl transition-all"
+            className="p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-2xl transition-all cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Sound Effects Controls */}
-        <div className="flex flex-col gap-1.5 bg-slate-950/50 p-3.5 rounded-2xl border border-slate-800">
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-bold text-slate-200 flex items-center gap-2">
-              <Volume2 className="w-4 h-4 text-sky-400" />
-              <span>Sound Effects</span>
-            </span>
-            <button
-              id="toggle-sfx"
-              onClick={() => {
-                const nextVal = !settings.soundEnabled;
-                onUpdateSettings({ soundEnabled: nextVal });
-                soundManager.updateSettings({ ...settings, soundEnabled: nextVal });
-                if (nextVal) soundManager.playButtonClick();
-              }}
-              className={`w-12 h-6 rounded-full transition-colors relative p-0.5 ${
-                settings.soundEnabled ? 'bg-emerald-500' : 'bg-slate-700'
-              }`}
-            >
-              <div
-                className={`w-5 h-5 rounded-full bg-white transition-transform ${
-                  settings.soundEnabled ? 'translate-x-6' : 'translate-x-0'
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          {/* Sound Effects Controls */}
+          <div className="flex flex-col gap-1.5 bg-slate-950/50 p-3 rounded-2xl border border-slate-800">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-bold text-slate-200 flex items-center gap-2">
+                <Volume2 className="w-4 h-4 text-sky-400" />
+                <span>Sound Effects</span>
+              </span>
+              <button
+                id="toggle-sfx"
+                onClick={() => {
+                  const nextVal = !settings.soundEnabled;
+                  onUpdateSettings({ soundEnabled: nextVal });
+                  soundManager.updateSettings({ ...settings, soundEnabled: nextVal });
+                  if (nextVal) soundManager.playButtonClick();
+                }}
+                className={`w-12 h-6 rounded-full transition-colors relative p-0.5 cursor-pointer ${
+                  settings.soundEnabled ? 'bg-emerald-500' : 'bg-slate-700'
                 }`}
-              />
-            </button>
+              >
+                <div
+                  className={`w-5 h-5 rounded-full bg-white transition-transform ${
+                    settings.soundEnabled ? 'translate-x-6' : 'translate-x-0'
+                  }`}
+                />
+              </button>
+            </div>
+
+            {settings.soundEnabled && (
+              <div className="flex items-center gap-3 pt-1">
+                <input
+                  id="slider-sound-volume"
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.05"
+                  value={settings.soundVolume}
+                  onChange={(e) => {
+                    const val = parseFloat(e.target.value);
+                    onUpdateSettings({ soundVolume: val });
+                    soundManager.updateSettings({ ...settings, soundVolume: val });
+                  }}
+                  className="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-sky-400"
+                />
+                <span className="text-xs font-bold text-slate-400 min-w-[30px]">
+                  {Math.round(settings.soundVolume * 100)}%
+                </span>
+              </div>
+            )}
           </div>
 
-          {settings.soundEnabled && (
-            <div className="flex items-center gap-3 pt-1">
-              <input
-                id="slider-sound-volume"
-                type="range"
-                min="0"
-                max="1"
-                step="0.05"
-                value={settings.soundVolume}
-                onChange={(e) => {
-                  const val = parseFloat(e.target.value);
-                  onUpdateSettings({ soundVolume: val });
-                  soundManager.updateSettings({ ...settings, soundVolume: val });
-                }}
-                className="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-sky-400"
-              />
-              <span className="text-xs font-bold text-slate-400 min-w-[30px]">
-                {Math.round(settings.soundVolume * 100)}%
+          {/* Background Music Controls */}
+          <div className="flex flex-col gap-1.5 bg-slate-950/50 p-3 rounded-2xl border border-slate-800">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-bold text-slate-200 flex items-center gap-2">
+                <Music className="w-4 h-4 text-purple-400" />
+                <span>Cartoon Music</span>
               </span>
+              <button
+                id="toggle-music"
+                onClick={() => {
+                  const nextVal = !settings.musicEnabled;
+                  onUpdateSettings({ musicEnabled: nextVal });
+                  soundManager.updateSettings({ ...settings, musicEnabled: nextVal });
+                  soundManager.playButtonClick();
+                }}
+                className={`w-12 h-6 rounded-full transition-colors relative p-0.5 cursor-pointer ${
+                  settings.musicEnabled ? 'bg-purple-500' : 'bg-slate-700'
+                }`}
+              >
+                <div
+                  className={`w-5 h-5 rounded-full bg-white transition-transform ${
+                    settings.musicEnabled ? 'translate-x-6' : 'translate-x-0'
+                  }`}
+                />
+              </button>
             </div>
-          )}
-        </div>
 
-        {/* Background Music Controls */}
-        <div className="flex flex-col gap-1.5 bg-slate-950/50 p-3.5 rounded-2xl border border-slate-800">
-          <div className="flex items-center justify-between">
+            {settings.musicEnabled && (
+              <div className="flex items-center gap-3 pt-1">
+                <input
+                  id="slider-music-volume"
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.05"
+                  value={settings.musicVolume}
+                  onChange={(e) => {
+                    const val = parseFloat(e.target.value);
+                    onUpdateSettings({ musicVolume: val });
+                    soundManager.updateSettings({ ...settings, musicVolume: val });
+                  }}
+                  className="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-purple-400"
+                />
+                <span className="text-xs font-bold text-slate-400 min-w-[30px]">
+                  {Math.round(settings.musicVolume * 100)}%
+                </span>
+              </div>
+            )}
+          </div>
+
+          {/* Trajectory Guide Toggle */}
+          <div className="flex items-center justify-between bg-slate-950/50 p-3 rounded-2xl border border-slate-800">
             <span className="text-sm font-bold text-slate-200 flex items-center gap-2">
-              <Music className="w-4 h-4 text-purple-400" />
-              <span>Cartoon Music</span>
+              <Eye className="w-4 h-4 text-amber-400" />
+              <span>Trajectory Arc</span>
             </span>
             <button
-              id="toggle-music"
+              id="toggle-trajectory"
               onClick={() => {
-                const nextVal = !settings.musicEnabled;
-                onUpdateSettings({ musicEnabled: nextVal });
-                soundManager.updateSettings({ ...settings, musicEnabled: nextVal });
                 soundManager.playButtonClick();
+                onUpdateSettings({ showTrajectory: !settings.showTrajectory });
               }}
-              className={`w-12 h-6 rounded-full transition-colors relative p-0.5 ${
-                settings.musicEnabled ? 'bg-purple-500' : 'bg-slate-700'
+              className={`w-12 h-6 rounded-full transition-colors relative p-0.5 cursor-pointer ${
+                settings.showTrajectory ? 'bg-amber-500' : 'bg-slate-700'
               }`}
             >
               <div
                 className={`w-5 h-5 rounded-full bg-white transition-transform ${
-                  settings.musicEnabled ? 'translate-x-6' : 'translate-x-0'
+                  settings.showTrajectory ? 'translate-x-6' : 'translate-x-0'
                 }`}
               />
             </button>
           </div>
 
-          {settings.musicEnabled && (
-            <div className="flex items-center gap-3 pt-1">
-              <input
-                id="slider-music-volume"
-                type="range"
-                min="0"
-                max="1"
-                step="0.05"
-                value={settings.musicVolume}
-                onChange={(e) => {
-                  const val = parseFloat(e.target.value);
-                  onUpdateSettings({ musicVolume: val });
-                  soundManager.updateSettings({ ...settings, musicVolume: val });
-                }}
-                className="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-purple-400"
-              />
-              <span className="text-xs font-bold text-slate-400 min-w-[30px]">
-                {Math.round(settings.musicVolume * 100)}%
-              </span>
-            </div>
-          )}
-        </div>
-
-        {/* Trajectory Guide Toggle */}
-        <div className="flex items-center justify-between bg-slate-950/50 p-3.5 rounded-2xl border border-slate-800">
-          <span className="text-sm font-bold text-slate-200 flex items-center gap-2">
-            <Eye className="w-4 h-4 text-amber-400" />
-            <span>Trajectory Arc Guide</span>
-          </span>
+          {/* Reset Game Data */}
           <button
-            id="toggle-trajectory"
+            id="btn-reset-data"
             onClick={() => {
-              soundManager.playButtonClick();
-              onUpdateSettings({ showTrajectory: !settings.showTrajectory });
+              if (window.confirm('Are you sure you want to reset all game high scores and unlocked levels?')) {
+                soundManager.playButtonClick();
+                onResetData();
+              }
             }}
-            className={`w-12 h-6 rounded-full transition-colors relative p-0.5 ${
-              settings.showTrajectory ? 'bg-amber-500' : 'bg-slate-700'
-            }`}
+            className="flex items-center justify-center gap-2 py-3 px-3 bg-rose-950/40 hover:bg-rose-900/60 text-rose-300 text-xs font-bold rounded-2xl border border-rose-800/50 transition-all cursor-pointer"
           >
-            <div
-              className={`w-5 h-5 rounded-full bg-white transition-transform ${
-                settings.showTrajectory ? 'translate-x-6' : 'translate-x-0'
-              }`}
-            />
+            <Trash2 className="w-4 h-4" />
+            <span>Reset Saved Progress</span>
           </button>
         </div>
-
-        {/* Reset Game Data */}
-        <button
-          id="btn-reset-data"
-          onClick={() => {
-            if (window.confirm('Are you sure you want to reset all game high scores and unlocked levels?')) {
-              soundManager.playButtonClick();
-              onResetData();
-            }
-          }}
-          className="flex items-center justify-center gap-2 py-2 px-3 bg-rose-950/40 hover:bg-rose-900/60 text-rose-300 text-xs font-bold rounded-xl border border-rose-800/50 mt-1 transition-all"
-        >
-          <Trash2 className="w-4 h-4" />
-          <span>Reset Saved Progress</span>
-        </button>
       </div>
     </div>
   );
