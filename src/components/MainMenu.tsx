@@ -237,7 +237,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
         <span className="flex items-center gap-1.5">
           <Target className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-600 shrink-0" />
           <span>
-            <strong className="text-slate-900 font-extrabold">Bird Shooter</strong> • HTML5 Physics Edition
+            Created by <strong className="text-slate-900 font-extrabold">Mutasim Niyaz</strong>
           </span>
         </span>
         <span className="hidden sm:inline text-slate-600">
