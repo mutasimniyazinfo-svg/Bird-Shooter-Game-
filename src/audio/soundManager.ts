@@ -445,7 +445,7 @@ class SoundManager {
     }
   }
 
-  // Spooky-Playful Ghost Jumpscare ("BOO!" shriek + thud + comical eerie giggle)
+  // Terrifying Horror Jumpscare Scream (Sub-bass slam + harsh shriek + dissonant horror sting)
   public playGhostJumpscare() {
     if (!this.soundEnabled) return;
     this.initContext();
@@ -454,78 +454,62 @@ class SoundManager {
     try {
       const now = this.ctx.currentTime;
 
-      // 1. Sudden low impact thud to startle the player
-      const thudOsc = this.ctx.createOscillator();
-      const thudGain = this.ctx.createGain();
-      thudOsc.type = 'sine';
-      thudOsc.frequency.setValueAtTime(115, now);
-      thudOsc.frequency.exponentialRampToValueAtTime(34, now + 0.28);
-      thudGain.gain.setValueAtTime(0.65 * this.soundVolume, now);
-      thudGain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
-      thudOsc.connect(thudGain);
-      thudGain.connect(this.sfxGain);
-      thudOsc.start(now);
-      thudOsc.stop(now + 0.32);
+      // 1. Heavy chest-thumping horror slam
+      const slamOsc = this.ctx.createOscillator();
+      const slamGain = this.ctx.createGain();
+      slamOsc.type = 'triangle';
+      slamOsc.frequency.setValueAtTime(110, now);
+      slamOsc.frequency.exponentialRampToValueAtTime(24, now + 0.38);
+      slamGain.gain.setValueAtTime(0.95 * this.soundVolume, now);
+      slamGain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+      slamOsc.connect(slamGain);
+      slamGain.connect(this.sfxGain);
+      slamOsc.start(now);
+      slamOsc.stop(now + 0.44);
 
-      // 2. Sudden ghostly rush whoosh
-      this.playWhiteNoise(0.35, 0.35 * this.soundVolume, 450, 2600);
+      // 2. Harsh distorted scream burst (filtered white noise)
+      this.playWhiteNoise(0.95, 0.72 * this.soundVolume, 700, 5200);
 
-      // 3. Eerie vibrato ghost howl ("WOOOOO-OOOH!")
-      const howlOsc1 = this.ctx.createOscillator();
-      const howlOsc2 = this.ctx.createOscillator();
-      const howlGain = this.ctx.createGain();
+      // 3. Dissonant multi-voice horror shriek with frantic FM screech
+      const screamVoices = [
+        { start: 390, peak: 1180, end: 760, type: 'sawtooth' as OscillatorType, vol: 0.32 },
+        { start: 416, peak: 1265, end: 810, type: 'sawtooth' as OscillatorType, vol: 0.3 }, // Minor 2nd clash
+        { start: 565, peak: 1680, end: 980, type: 'square' as OscillatorType, vol: 0.16 }    // Piercing tritone screech
+      ];
+
       const lfo = this.ctx.createOscillator();
       const lfoGain = this.ctx.createGain();
-
-      howlOsc1.type = 'sawtooth';
-      howlOsc2.type = 'triangle';
-
-      howlOsc1.frequency.setValueAtTime(320, now + 0.03);
-      howlOsc1.frequency.exponentialRampToValueAtTime(860, now + 0.22);
-      howlOsc1.frequency.exponentialRampToValueAtTime(480, now + 0.68);
-
-      howlOsc2.frequency.setValueAtTime(328, now + 0.03);
-      howlOsc2.frequency.exponentialRampToValueAtTime(875, now + 0.22);
-      howlOsc2.frequency.exponentialRampToValueAtTime(492, now + 0.68);
-
-      lfo.frequency.setValueAtTime(16, now);
-      lfoGain.gain.setValueAtTime(28, now);
+      lfo.type = 'sawtooth';
+      lfo.frequency.setValueAtTime(34, now);
+      lfoGain.gain.setValueAtTime(65, now);
       lfo.connect(lfoGain);
-      lfoGain.connect(howlOsc1.frequency);
-      lfoGain.connect(howlOsc2.frequency);
 
-      howlGain.gain.setValueAtTime(0.001, now);
-      howlGain.gain.linearRampToValueAtTime(0.28 * this.soundVolume, now + 0.07);
-      howlGain.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
+      screamVoices.forEach((voice) => {
+        if (!this.ctx || !this.sfxGain) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
 
-      howlOsc1.connect(howlGain);
-      howlOsc2.connect(howlGain);
-      howlGain.connect(this.sfxGain);
+        osc.type = voice.type;
+        osc.frequency.setValueAtTime(voice.start, now);
+        osc.frequency.exponentialRampToValueAtTime(voice.peak, now + 0.12);
+        osc.frequency.exponentialRampToValueAtTime(voice.end, now + 0.95);
+
+        lfoGain.connect(osc.frequency);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(voice.vol * this.soundVolume, now + 0.025);
+        gain.gain.setValueAtTime(voice.vol * 0.85 * this.soundVolume, now + 0.35);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.05);
+
+        osc.connect(gain);
+        gain.connect(this.sfxGain);
+
+        osc.start(now);
+        osc.stop(now + 1.08);
+      });
 
       lfo.start(now);
-      howlOsc1.start(now + 0.03);
-      howlOsc2.start(now + 0.03);
-      lfo.stop(now + 0.75);
-      howlOsc1.stop(now + 0.74);
-      howlOsc2.stop(now + 0.74);
-
-      // 4. Playful haunted chuckle stinger at the tail ("Boo-hee-hee!")
-      const giggleNotes = [659.25, 783.99, 932.33, 1318.5]; // E5, G5, Bb5, E6
-      giggleNotes.forEach((freq, idx) => {
-        if (!this.ctx || !this.sfxGain) return;
-        const startAt = now + 0.52 + idx * 0.09;
-        const osc = this.ctx.createOscillator();
-        const g = this.ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, startAt);
-        osc.frequency.exponentialRampToValueAtTime(freq * 1.08, startAt + 0.07);
-        g.gain.setValueAtTime(0.2 * this.soundVolume, startAt);
-        g.gain.exponentialRampToValueAtTime(0.001, startAt + 0.11);
-        osc.connect(g);
-        g.connect(this.sfxGain);
-        osc.start(startAt);
-        osc.stop(startAt + 0.12);
-      });
+      lfo.stop(now + 1.08);
     } catch {
       // Audio error suppressed
     }

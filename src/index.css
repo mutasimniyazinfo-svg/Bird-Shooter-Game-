@@ -43,79 +43,78 @@
 /* Ghost Jumpscare Animations (Compositor-only transforms & opacity) */
 @keyframes ghost-lunge {
   0% {
-    transform: translate3d(var(--ghost-dx, -35vw), var(--ghost-dy, 25vh), 0) scale(0.05) rotate(-18deg);
-    opacity: 0.25;
+    transform: translate3d(var(--ghost-dx, -35vw), var(--ghost-dy, 25vh), 0) scale(0.04) rotate(-14deg);
+    opacity: 0.3;
   }
-  18% {
-    transform: translate3d(calc(var(--ghost-dx, -35vw) * 0.45), calc(var(--ghost-dy, 25vh) * 0.45), 0) scale(0.35) rotate(10deg);
+  20% {
+    transform: translate3d(0px, -6px, 0) scale(1.24) rotate(3deg);
     opacity: 1;
   }
-  42% {
-    transform: translate3d(0px, -10px, 0) scale(1.18) rotate(-4deg);
+  34% {
+    transform: translate3d(0px, 2px, 0) scale(1.03) rotate(-2deg);
     opacity: 1;
   }
-  58% {
-    transform: translate3d(0px, 4px, 0) scale(0.97) rotate(2deg);
-    opacity: 1;
-  }
-  75% {
-    transform: translate3d(0px, -4px, 0) scale(1.04) rotate(-1deg);
+  52% {
+    transform: translate3d(0px, -3px, 0) scale(1.12) rotate(1deg);
     opacity: 1;
   }
   100% {
-    transform: translate3d(0px, 0px, 0) scale(1) rotate(0deg);
+    transform: translate3d(0px, 0px, 0) scale(1.06) rotate(0deg);
     opacity: 1;
   }
 }
 
 @keyframes ghost-screen-shake {
   0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
-  12% { transform: translate3d(-10px, 7px, 0) rotate(-1.5deg); }
-  24% { transform: translate3d(12px, -9px, 0) rotate(1.5deg); }
-  36% { transform: translate3d(-11px, -6px, 0) rotate(-1deg); }
-  48% { transform: translate3d(9px, 8px, 0) rotate(1deg); }
-  62% { transform: translate3d(-6px, 4px, 0) rotate(-0.6deg); }
-  78% { transform: translate3d(4px, -3px, 0) rotate(0.4deg); }
+  8% { transform: translate3d(-18px, 12px, 0) rotate(-2.5deg); }
+  16% { transform: translate3d(20px, -15px, 0) rotate(2.5deg); }
+  24% { transform: translate3d(-16px, -12px, 0) rotate(-2deg); }
+  32% { transform: translate3d(18px, 14px, 0) rotate(2deg); }
+  42% { transform: translate3d(-14px, 9px, 0) rotate(-1.5deg); }
+  52% { transform: translate3d(12px, -10px, 0) rotate(1.5deg); }
+  64% { transform: translate3d(-9px, 6px, 0) rotate(-1deg); }
+  78% { transform: translate3d(6px, -4px, 0) rotate(0.6deg); }
 }
 
 @keyframes ghost-wobble {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
-  25% { transform: translate3d(-4px, -8px, 0) scale(1.03) rotate(-2deg); }
-  50% { transform: translate3d(0, 4px, 0) scale(0.98) rotate(1.5deg); }
-  75% { transform: translate3d(5px, -6px, 0) scale(1.02) rotate(-1deg); }
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1.02); }
+  25% { transform: translate3d(-6px, 4px, 0) scale(1.07); }
+  50% { transform: translate3d(6px, -5px, 0) scale(1.04); }
+  75% { transform: translate3d(-4px, -3px, 0) scale(1.08); }
 }
 
 @keyframes ghost-flash {
-  0% { opacity: 0; }
-  14% { opacity: 0.92; }
-  26% { opacity: 0.25; }
-  38% { opacity: 0.85; }
-  100% { opacity: 0; }
+  0% { opacity: 0.95; }
+  12% { opacity: 0.08; }
+  22% { opacity: 0.85; }
+  34% { opacity: 0.12; }
+  48% { opacity: 0.65; }
+  100% { opacity: 0.18; }
 }
 
 @keyframes ghost-fade-out {
-  0% { opacity: 1; transform: scale(1); }
-  100% { opacity: 0; transform: scale(1.18); }
+  0% { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 0; transform: scale(1.25); }
 }
 
 .animate-ghost-lunge {
-  animation: ghost-lunge 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: ghost-lunge 0.72s cubic-bezier(0.12, 0.95, 0.22, 1) forwards;
 }
 
 .animate-ghost-shake {
-  animation: ghost-screen-shake 0.55s ease-out 0.1s;
+  animation: ghost-screen-shake 0.85s linear;
 }
 
 .animate-ghost-wobble {
-  animation: ghost-wobble 1.2s ease-in-out infinite;
+  animation: ghost-wobble 0.45s ease-in-out infinite;
 }
 
 .animate-ghost-flash {
-  animation: ghost-flash 0.55s ease-out forwards;
+  animation: ghost-flash 0.65s steps(2, end) forwards;
 }
 
 .animate-ghost-exit {
-  animation: ghost-fade-out 0.26s ease-in forwards;
+  animation: ghost-fade-out 0.24s ease-in forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {

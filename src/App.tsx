@@ -14,7 +14,7 @@ import { PauseModal } from './components/PauseModal';
 import { HowToPlayModal } from './components/HowToPlayModal';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { AdBanner } from './components/AdBanner';
-import { GhostJumpscare } from './components/GhostJumpscare';
+import { GhostJumpscare, preloadHorrorGhostAssets } from './components/GhostJumpscare';
 import {
   enterLandscapeFullscreen,
   enterLandscapeFullscreenDetailed,
@@ -95,6 +95,8 @@ export default function App() {
     } catch {
       // Ignore storage errors
     }
+
+    preloadHorrorGhostAssets();
   }, []);
 
   // 1b. Auto-Landscape Mode on Link Open & First Interaction (Mobile)
