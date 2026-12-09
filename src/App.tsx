@@ -14,6 +14,7 @@ import { PauseModal } from './components/PauseModal';
 import { HowToPlayModal } from './components/HowToPlayModal';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { AdBanner } from './components/AdBanner';
+import { GhostJumpscare } from './components/GhostJumpscare';
 import {
   enterLandscapeFullscreen,
   enterLandscapeFullscreenDetailed,
@@ -42,6 +43,7 @@ export default function App() {
   const [triedAutoLandscape, setTriedAutoLandscape] = useState<boolean>(false);
   const [rotateHintDismissed, setRotateHintDismissed] = useState<boolean>(false);
   const userExitedFullscreenRef = useRef<boolean>(false);
+  const [ghostOrigin, setGhostOrigin] = useState<{ dx: number; dy: number }>({ dx: -240, dy: 140 });
 
   // Level & Progress State
   const [currentLevelNum, setCurrentLevelNum] = useState<number>(1);
@@ -237,6 +239,8 @@ export default function App() {
     };
 
     engine.onLevelComplete = (finalScore, earnedStars) => {
+      if (screenRef.current !== 'playing') return;
+
       setWinStars(earnedStars);
       setLevelScore(finalScore);
 
@@ -282,7 +286,27 @@ export default function App() {
       setProgressList(updated);
       saveProgress(updated, nextHighest, Math.max(currentHigh, finalScore));
 
-      setScreen('level_win');
+      // Compute exact screen offset of the bird waiting area so the ghost bursts out from the birds
+      let dx = -window.innerWidth * 0.34;
+      let dy = window.innerHeight * 0.22;
+      if (canvasRef.current && rendererRef.current && engineRef.current) {
+        const rect = canvasRef.current.getBoundingClientRect();
+        const birdWorldX = engineRef.current.slingshot.anchorX - 50;
+        const birdWorldY = 515;
+        const screenX =
+          rect.left +
+          rendererRef.current.offsetX +
+          (birdWorldX - engineRef.current.camera.x) * rendererRef.current.viewportScale;
+        const screenY =
+          rect.top +
+          rendererRef.current.offsetY +
+          (birdWorldY - engineRef.current.camera.y) * rendererRef.current.viewportScale;
+
+        dx = Math.max(-window.innerWidth * 0.45, Math.min(window.innerWidth * 0.45, screenX - window.innerWidth / 2));
+        dy = Math.max(-window.innerHeight * 0.45, Math.min(window.innerHeight * 0.45, screenY - window.innerHeight / 2));
+      }
+      setGhostOrigin({ dx, dy });
+      setScreen('ghost_scare');
     };
 
     engine.onLevelFailed = () => {
@@ -479,6 +503,17 @@ export default function App() {
                 engineRef.current.camera.targetZoom = 1.0;
               }
             }}
+          />
+        )}
+
+        {/* Screen: Ghost Jumpscare Surprise (After Level Win) */}
+        {screen === 'ghost_scare' && (
+          <GhostJumpscare
+            levelNumber={currentLevelNum}
+            originDx={ghostOrigin.dx}
+            originDy={ghostOrigin.dy}
+            vibrationEnabled={settings.vibration}
+            onComplete={() => setScreen('level_win')}
           />
         )}
 

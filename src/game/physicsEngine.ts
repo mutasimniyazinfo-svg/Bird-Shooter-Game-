@@ -81,6 +81,7 @@ export class GamePhysicsEngine {
   public lastHitTime: number = 0;
   public levelLoadTime: number = 0;
   private accumulator: number = 0;
+  private endLevelTimeout: number | null = null;
 
   // Settings
   public settings: GameSettings = {
@@ -120,6 +121,10 @@ export class GamePhysicsEngine {
     this.screenShake = 0;
     this.accumulator = 0;
     this.levelLoadTime = Date.now();
+    if (this.endLevelTimeout !== null) {
+      window.clearTimeout(this.endLevelTimeout);
+      this.endLevelTimeout = null;
+    }
 
     // Reset collections
     this.glassFragments = [];
@@ -774,11 +779,24 @@ export class GamePhysicsEngine {
     const birdBonus = birdsLeft * 500;
     this.score += birdBonus;
 
+    // Glide camera back toward the waiting birds on the left before the ghost jumpscare
     setTimeout(() => {
+      if (!this.isLevelActive) {
+        this.camera.targetX = 0;
+        this.camera.targetY = 0;
+        this.camera.targetZoom = 1.0;
+      }
+    }, 280);
+
+    if (this.endLevelTimeout !== null) {
+      window.clearTimeout(this.endLevelTimeout);
+    }
+    this.endLevelTimeout = window.setTimeout(() => {
+      this.endLevelTimeout = null;
       if (this.onLevelComplete) {
         this.onLevelComplete(this.score, stars);
       }
-    }, 1200);
+    }, 1250);
   }
 
   // --- Trajectory Predictor ---
@@ -835,6 +853,7 @@ export class GamePhysicsEngine {
       subSteps++;
 
       if (!this.isLevelActive) {
+        this.updateCamera();
         this.updateParticles(fixedStep);
         continue;
       }
@@ -952,7 +971,11 @@ export class GamePhysicsEngine {
             // Out of birds! Level Failed!
             this.isLevelActive = false;
             soundManager.playDefeat();
-            setTimeout(() => {
+            if (this.endLevelTimeout !== null) {
+              window.clearTimeout(this.endLevelTimeout);
+            }
+            this.endLevelTimeout = window.setTimeout(() => {
+              this.endLevelTimeout = null;
               if (this.onLevelFailed) {
                 this.onLevelFailed();
               }

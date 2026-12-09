@@ -40,3 +40,91 @@
   animation: soft-float 3s ease-in-out infinite;
 }
 
+/* Ghost Jumpscare Animations (Compositor-only transforms & opacity) */
+@keyframes ghost-lunge {
+  0% {
+    transform: translate3d(var(--ghost-dx, -35vw), var(--ghost-dy, 25vh), 0) scale(0.05) rotate(-18deg);
+    opacity: 0.25;
+  }
+  18% {
+    transform: translate3d(calc(var(--ghost-dx, -35vw) * 0.45), calc(var(--ghost-dy, 25vh) * 0.45), 0) scale(0.35) rotate(10deg);
+    opacity: 1;
+  }
+  42% {
+    transform: translate3d(0px, -10px, 0) scale(1.18) rotate(-4deg);
+    opacity: 1;
+  }
+  58% {
+    transform: translate3d(0px, 4px, 0) scale(0.97) rotate(2deg);
+    opacity: 1;
+  }
+  75% {
+    transform: translate3d(0px, -4px, 0) scale(1.04) rotate(-1deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0px, 0px, 0) scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+@keyframes ghost-screen-shake {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  12% { transform: translate3d(-10px, 7px, 0) rotate(-1.5deg); }
+  24% { transform: translate3d(12px, -9px, 0) rotate(1.5deg); }
+  36% { transform: translate3d(-11px, -6px, 0) rotate(-1deg); }
+  48% { transform: translate3d(9px, 8px, 0) rotate(1deg); }
+  62% { transform: translate3d(-6px, 4px, 0) rotate(-0.6deg); }
+  78% { transform: translate3d(4px, -3px, 0) rotate(0.4deg); }
+}
+
+@keyframes ghost-wobble {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+  25% { transform: translate3d(-4px, -8px, 0) scale(1.03) rotate(-2deg); }
+  50% { transform: translate3d(0, 4px, 0) scale(0.98) rotate(1.5deg); }
+  75% { transform: translate3d(5px, -6px, 0) scale(1.02) rotate(-1deg); }
+}
+
+@keyframes ghost-flash {
+  0% { opacity: 0; }
+  14% { opacity: 0.92; }
+  26% { opacity: 0.25; }
+  38% { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+
+@keyframes ghost-fade-out {
+  0% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.18); }
+}
+
+.animate-ghost-lunge {
+  animation: ghost-lunge 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-ghost-shake {
+  animation: ghost-screen-shake 0.55s ease-out 0.1s;
+}
+
+.animate-ghost-wobble {
+  animation: ghost-wobble 1.2s ease-in-out infinite;
+}
+
+.animate-ghost-flash {
+  animation: ghost-flash 0.55s ease-out forwards;
+}
+
+.animate-ghost-exit {
+  animation: ghost-fade-out 0.26s ease-in forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ghost-shake,
+  .animate-ghost-wobble,
+  .animate-ghost-flash {
+    animation: none !important;
+  }
+  .animate-ghost-lunge {
+    animation-duration: 0.2s !important;
+  }
+}

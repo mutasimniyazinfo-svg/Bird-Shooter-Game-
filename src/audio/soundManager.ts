@@ -445,6 +445,92 @@ class SoundManager {
     }
   }
 
+  // Spooky-Playful Ghost Jumpscare ("BOO!" shriek + thud + comical eerie giggle)
+  public playGhostJumpscare() {
+    if (!this.soundEnabled) return;
+    this.initContext();
+    if (!this.ctx || !this.sfxGain) return;
+
+    try {
+      const now = this.ctx.currentTime;
+
+      // 1. Sudden low impact thud to startle the player
+      const thudOsc = this.ctx.createOscillator();
+      const thudGain = this.ctx.createGain();
+      thudOsc.type = 'sine';
+      thudOsc.frequency.setValueAtTime(115, now);
+      thudOsc.frequency.exponentialRampToValueAtTime(34, now + 0.28);
+      thudGain.gain.setValueAtTime(0.65 * this.soundVolume, now);
+      thudGain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+      thudOsc.connect(thudGain);
+      thudGain.connect(this.sfxGain);
+      thudOsc.start(now);
+      thudOsc.stop(now + 0.32);
+
+      // 2. Sudden ghostly rush whoosh
+      this.playWhiteNoise(0.35, 0.35 * this.soundVolume, 450, 2600);
+
+      // 3. Eerie vibrato ghost howl ("WOOOOO-OOOH!")
+      const howlOsc1 = this.ctx.createOscillator();
+      const howlOsc2 = this.ctx.createOscillator();
+      const howlGain = this.ctx.createGain();
+      const lfo = this.ctx.createOscillator();
+      const lfoGain = this.ctx.createGain();
+
+      howlOsc1.type = 'sawtooth';
+      howlOsc2.type = 'triangle';
+
+      howlOsc1.frequency.setValueAtTime(320, now + 0.03);
+      howlOsc1.frequency.exponentialRampToValueAtTime(860, now + 0.22);
+      howlOsc1.frequency.exponentialRampToValueAtTime(480, now + 0.68);
+
+      howlOsc2.frequency.setValueAtTime(328, now + 0.03);
+      howlOsc2.frequency.exponentialRampToValueAtTime(875, now + 0.22);
+      howlOsc2.frequency.exponentialRampToValueAtTime(492, now + 0.68);
+
+      lfo.frequency.setValueAtTime(16, now);
+      lfoGain.gain.setValueAtTime(28, now);
+      lfo.connect(lfoGain);
+      lfoGain.connect(howlOsc1.frequency);
+      lfoGain.connect(howlOsc2.frequency);
+
+      howlGain.gain.setValueAtTime(0.001, now);
+      howlGain.gain.linearRampToValueAtTime(0.28 * this.soundVolume, now + 0.07);
+      howlGain.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
+
+      howlOsc1.connect(howlGain);
+      howlOsc2.connect(howlGain);
+      howlGain.connect(this.sfxGain);
+
+      lfo.start(now);
+      howlOsc1.start(now + 0.03);
+      howlOsc2.start(now + 0.03);
+      lfo.stop(now + 0.75);
+      howlOsc1.stop(now + 0.74);
+      howlOsc2.stop(now + 0.74);
+
+      // 4. Playful haunted chuckle stinger at the tail ("Boo-hee-hee!")
+      const giggleNotes = [659.25, 783.99, 932.33, 1318.5]; // E5, G5, Bb5, E6
+      giggleNotes.forEach((freq, idx) => {
+        if (!this.ctx || !this.sfxGain) return;
+        const startAt = now + 0.52 + idx * 0.09;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, startAt);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.08, startAt + 0.07);
+        g.gain.setValueAtTime(0.2 * this.soundVolume, startAt);
+        g.gain.exponentialRampToValueAtTime(0.001, startAt + 0.11);
+        osc.connect(g);
+        g.connect(this.sfxGain);
+        osc.start(startAt);
+        osc.stop(startAt + 0.12);
+      });
+    } catch {
+      // Audio error suppressed
+    }
+  }
+
   // UI Button Click
   public playButtonClick() {
     if (!this.soundEnabled) return;
