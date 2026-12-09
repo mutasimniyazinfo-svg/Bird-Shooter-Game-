@@ -1,10 +1,13 @@
 import React from 'react';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 
+// Set to true after adding your own 320x50 ad network script in public/ad-banner.html
+const ENABLE_TOP_AD_BANNER = false;
+
 export const AdBanner: React.FC = () => {
   const isOnline = useOnlineStatus();
 
-  if (!isOnline) {
+  if (!ENABLE_TOP_AD_BANNER || !isOnline) {
     return null;
   }
 

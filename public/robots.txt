@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://bird-shooter-game.vercel.app/sitemap.xml
+# Update with your domain after deployment:
+# Sitemap: https://yourdomain.com/sitemap.xml
