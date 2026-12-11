@@ -971,19 +971,8 @@ export class GamePhysicsEngine {
           } else if (this.availableBirds.length > 0) {
             this.prepareNextBird();
           } else {
-            // Out of birds! Trigger suspense pan before ghost scare + fail modal
+            // Out of birds! Level Failed (no ghost jumpscare on fail)
             this.isLevelActive = false;
-            soundManager.stopMusic();
-            soundManager.playHorrorSuspenseBuild();
-
-            window.setTimeout(() => {
-              if (!this.isLevelActive) {
-                this.camera.targetX = 0;
-                this.camera.targetY = 0;
-                this.camera.targetZoom = 1.0;
-              }
-            }, 180);
-
             if (this.endLevelTimeout !== null) {
               window.clearTimeout(this.endLevelTimeout);
             }
@@ -992,7 +981,7 @@ export class GamePhysicsEngine {
               if (this.onLevelFailed) {
                 this.onLevelFailed();
               }
-            }, 1180);
+            }, 900);
           }
         }
       } else {

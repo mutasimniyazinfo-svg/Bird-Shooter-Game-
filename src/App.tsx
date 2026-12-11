@@ -46,9 +46,7 @@ export default function App() {
   const [rotateHintDismissed, setRotateHintDismissed] = useState<boolean>(false);
   const userExitedFullscreenRef = useRef<boolean>(false);
   const [ghostOrigin, setGhostOrigin] = useState<{ dx: number; dy: number }>({ dx: -240, dy: 140 });
-  const ghostNextScreenRef = useRef<'level_win' | 'level_fail'>('level_win');
   const levelFailCountsRef = useRef<Record<number, number>>({});
-  const pendingFailMemeRef = useRef<boolean>(false);
   const [showFailMeme, setShowFailMeme] = useState<boolean>(false);
   const playsSinceAdRef = useRef<number>(0);
   const [showInterstitialAd, setShowInterstitialAd] = useState<boolean>(false);
@@ -331,8 +329,7 @@ export default function App() {
       }
       playsSinceAdRef.current += 1;
       levelFailCountsRef.current[lvlNum] = 0;
-      pendingFailMemeRef.current = false;
-      ghostNextScreenRef.current = 'level_win';
+      setShowFailMeme(false);
       setGhostOrigin({ dx, dy });
       setScreen('ghost_scare');
     };
@@ -342,30 +339,15 @@ export default function App() {
       const lvlNum = currentLevelNumRef.current;
       const nextFailCount = (levelFailCountsRef.current[lvlNum] || 0) + 1;
       levelFailCountsRef.current[lvlNum] = nextFailCount;
-      pendingFailMemeRef.current = nextFailCount > 0 && nextFailCount % 3 === 0;
 
-      let dx = -window.innerWidth * 0.34;
-      let dy = window.innerHeight * 0.22;
-      if (canvasRef.current && rendererRef.current && engineRef.current) {
-        const rect = canvasRef.current.getBoundingClientRect();
-        const birdWorldX = engineRef.current.slingshot.anchorX - 50;
-        const birdWorldY = 515;
-        const screenX =
-          rect.left +
-          rendererRef.current.offsetX +
-          (birdWorldX - engineRef.current.camera.x) * rendererRef.current.viewportScale;
-        const screenY =
-          rect.top +
-          rendererRef.current.offsetY +
-          (birdWorldY - engineRef.current.camera.y) * rendererRef.current.viewportScale;
-
-        dx = Math.max(-window.innerWidth * 0.45, Math.min(window.innerWidth * 0.45, screenX - window.innerWidth / 2));
-        dy = Math.max(-window.innerHeight * 0.45, Math.min(window.innerHeight * 0.45, screenY - window.innerHeight / 2));
+      const shouldShowMeme = nextFailCount > 0 && nextFailCount % 3 === 0;
+      if (shouldShowMeme) {
+        soundManager.stopMusic();
+        setShowFailMeme(true);
       }
+
       playsSinceAdRef.current += 1;
-      ghostNextScreenRef.current = 'level_fail';
-      setGhostOrigin({ dx, dy });
-      setScreen('ghost_scare');
+      setScreen('level_fail');
     };
 
     // Resize Handler with ResizeObserver
@@ -498,7 +480,6 @@ export default function App() {
     }
     playsSinceAdRef.current = 0;
     levelFailCountsRef.current = {};
-    pendingFailMemeRef.current = false;
     setShowFailMeme(false);
     setHighestUnlockedLevel(1);
     setProgressList([]);
@@ -581,7 +562,7 @@ export default function App() {
           />
         )}
 
-        {/* Screen: Ghost Jumpscare Surprise (After Level Win or Fail) */}
+        {/* Screen: Ghost Jumpscare Surprise (Only After Level Win) */}
         {screen === 'ghost_scare' && (
           <GhostJumpscare
             key={`ghost-lvl-${currentLevelNum}`}
@@ -589,14 +570,7 @@ export default function App() {
             originDx={ghostOrigin.dx}
             originDy={ghostOrigin.dy}
             vibrationEnabled={settings.vibration}
-            onComplete={() => {
-              const nextScreen = ghostNextScreenRef.current;
-              setScreen(nextScreen);
-              if (nextScreen === 'level_fail' && pendingFailMemeRef.current) {
-                pendingFailMemeRef.current = false;
-                setShowFailMeme(true);
-              }
-            }}
+            onComplete={() => setScreen('level_win')}
           />
         )}
 

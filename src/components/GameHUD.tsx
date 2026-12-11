@@ -56,7 +56,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
   ];
 
   return (
-    <div className="absolute inset-0 pointer-events-none z-20 flex flex-col justify-between p-2.5 sm:p-5 select-none">
+    <div className="absolute inset-0 pointer-events-none z-20 flex flex-col justify-between p-1.5 min-[480px]:p-2.5 sm:p-4 select-none">
       {/* Top Header Bar */}
       <div className="w-full flex items-start justify-between gap-1.5 sm:gap-2">
         {/* Left Side: Level & Target Bottles */}
@@ -149,22 +149,22 @@ export const GameHUD: React.FC<GameHUDProps> = ({
       {/* Bottom Bar: Remaining Birds Inventory & Slingshot Guide */}
       <div className="w-full flex items-end justify-between">
         {/* Birds Roster */}
-        <div className="flex items-center gap-2 bg-slate-900/90 p-2 rounded-2xl border border-slate-700 shadow-md pointer-events-auto">
-          <span className="text-xs font-bold text-slate-400 font-cartoon px-1">BIRDS:</span>
-          <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 sm:gap-2 bg-slate-900/90 px-2 py-1 sm:p-2 rounded-xl sm:rounded-2xl border border-slate-700 shadow-md pointer-events-auto">
+          <span className="text-[10px] sm:text-xs font-bold text-slate-400 font-cartoon px-0.5 sm:px-1">BIRDS:</span>
+          <div className="flex items-center gap-1 sm:gap-1.5">
             {allRemainingBirds.map((bird, idx) => (
               <div
                 key={bird.id}
-                className="relative w-8 h-8 rounded-full border-2 border-slate-900 flex items-center justify-center shadow-sm"
+                className="relative w-6 h-6 sm:w-8 sm:h-8 rounded-full border-2 border-slate-900 flex items-center justify-center shadow-sm"
                 style={{ backgroundColor: bird.color }}
                 title={`${bird.name} (${bird.abilityName})`}
               >
                 {/* Tiny eye icon */}
-                <div className="w-2.5 h-2.5 bg-white rounded-full border border-slate-900 flex items-center justify-center">
+                <div className="w-2 h-2 sm:w-2.5 sm:h-2.5 bg-white rounded-full border border-slate-900 flex items-center justify-center">
                   <div className="w-1 h-1 bg-slate-900 rounded-full" />
                 </div>
                 {idx === 0 && (
-                  <span className="absolute -top-2 -right-1 flex h-2 w-2">
+                  <span className="absolute -top-1.5 -right-1 flex h-2 w-2">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500" />
                   </span>
