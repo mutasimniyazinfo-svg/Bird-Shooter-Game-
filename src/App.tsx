@@ -478,13 +478,21 @@ export default function App() {
     }
   };
 
-  const handleResetData = () => {
-    localStorage.removeItem(STORAGE_KEY_PROGRESS);
+  const handleResetData = useCallback(() => {
+    try {
+      localStorage.removeItem(STORAGE_KEY_PROGRESS);
+    } catch {
+      // Ignore storage errors
+    }
+    playsSinceAdRef.current = 0;
     setHighestUnlockedLevel(1);
     setProgressList([]);
     setHighScore(0);
+    setTotalScore(0);
+    setLevelScore(0);
     setCurrentLevelNum(1);
-  };
+    startLevel(1);
+  }, [startLevel]);
 
   const totalStarsCount = progressList.reduce((sum, p) => sum + p.stars, 0);
 
@@ -513,6 +521,7 @@ export default function App() {
             progressList={progressList}
             settings={settings}
             onPlay={() => startLevel(highestUnlockedLevel)}
+            onResetGame={handleResetData}
             onOpenLevelSelect={() => setScreen('level_select')}
             onOpenSettings={() => setScreen('settings')}
             onOpenHowToPlay={() => setShowHowTo(true)}

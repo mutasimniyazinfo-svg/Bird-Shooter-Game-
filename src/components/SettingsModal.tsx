@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { X, Volume2, VolumeX, Music, Eye, Trash2 } from 'lucide-react';
 import { GameSettings } from '../types';
 import { soundManager } from '../audio/soundManager';
@@ -16,6 +16,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onResetData,
   onClose
 }) => {
+  const [confirmReset, setConfirmReset] = useState(false);
   return (
     <div className="absolute inset-0 z-40 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/80 backdrop-blur-md animate-fade-in select-none">
       <div className="w-full max-w-sm sm:max-w-xl max-h-[94dvh] overflow-y-auto bg-gradient-to-b from-slate-800 to-slate-900 border-2 border-slate-700 rounded-3xl p-4 sm:p-5 shadow-2xl flex flex-col gap-3">
@@ -162,19 +163,48 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </div>
 
           {/* Reset Game Data */}
-          <button
-            id="btn-reset-data"
-            onClick={() => {
-              if (window.confirm('Are you sure you want to reset all game high scores and unlocked levels?')) {
+          {!confirmReset ? (
+            <button
+              id="btn-reset-data"
+              onClick={() => {
                 soundManager.playButtonClick();
-                onResetData();
-              }
-            }}
-            className="flex items-center justify-center gap-2 py-3 px-3 bg-rose-950/40 hover:bg-rose-900/60 text-rose-300 text-xs font-bold rounded-2xl border border-rose-800/50 transition-all cursor-pointer"
-          >
-            <Trash2 className="w-4 h-4" />
-            <span>Reset Saved Progress</span>
-          </button>
+                setConfirmReset(true);
+              }}
+              className="flex items-center justify-center gap-2 py-3 px-3 bg-rose-950/40 hover:bg-rose-900/60 text-rose-300 text-xs font-bold rounded-2xl border border-rose-800/50 transition-all cursor-pointer"
+            >
+              <Trash2 className="w-4 h-4" />
+              <span>Reset Game (Start Level 1)</span>
+            </button>
+          ) : (
+            <div className="flex flex-col gap-2 bg-rose-950/60 p-2.5 rounded-2xl border border-rose-500/60">
+              <span className="text-[11px] font-bold text-rose-200 text-center">
+                Clear all progress & start Level 1?
+              </span>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  id="btn-confirm-reset-data"
+                  onClick={() => {
+                    soundManager.playButtonClick();
+                    setConfirmReset(false);
+                    onResetData();
+                  }}
+                  className="py-1.5 px-2 bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold rounded-xl cursor-pointer"
+                >
+                  YES, RESET
+                </button>
+                <button
+                  id="btn-cancel-reset-data"
+                  onClick={() => {
+                    soundManager.playButtonClick();
+                    setConfirmReset(false);
+                  }}
+                  className="py-1.5 px-2 bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-bold rounded-xl cursor-pointer"
+                >
+                  CANCEL
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

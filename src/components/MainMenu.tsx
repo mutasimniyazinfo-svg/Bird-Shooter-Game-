@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Play, Grid, Settings, HelpCircle, Trophy, Volume2, VolumeX, Sparkles, Zap, Flame, Target, Maximize2, Minimize2 } from 'lucide-react';
+import { Play, Grid, Settings, HelpCircle, Trophy, Volume2, VolumeX, Sparkles, Zap, Flame, Target, Maximize2, Minimize2, RotateCcw } from 'lucide-react';
 import { GameSettings, LevelProgress } from '../types';
 import { soundManager } from '../audio/soundManager';
 import { PWAInstallButton } from './PWAInstallButton';
@@ -12,6 +12,7 @@ interface MainMenuProps {
   progressList: LevelProgress[];
   settings: GameSettings;
   onPlay: () => void;
+  onResetGame: () => void;
   onOpenLevelSelect: () => void;
   onOpenSettings: () => void;
   onOpenHowToPlay: () => void;
@@ -24,6 +25,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
   totalStars,
   settings,
   onPlay,
+  onResetGame,
   onOpenLevelSelect,
   onOpenSettings,
   onOpenHowToPlay,
@@ -31,6 +33,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
 }) => {
   const [mascotPoked, setMascotPoked] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
 
   useEffect(() => {
     const onFsChange = () => setIsFullscreen(isFullscreenActive());
@@ -229,6 +232,49 @@ export const MainMenu: React.FC<MainMenuProps> = ({
               <span>HOW TO</span>
             </button>
           </div>
+
+          {!confirmReset ? (
+            <button
+              id="btn-reset-game-menu"
+              onClick={() => {
+                soundManager.playButtonClick();
+                setConfirmReset(true);
+              }}
+              className="game-btn w-full py-2 sm:py-2.5 px-4 bg-gradient-to-b from-rose-500 to-rose-700 hover:from-rose-400 hover:to-rose-600 text-white font-cartoon text-xs sm:text-sm font-extrabold rounded-2xl border-2 border-rose-800 shadow-md flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <RotateCcw className="w-4 h-4" />
+              <span>RESET GAME (START LEVEL 1)</span>
+            </button>
+          ) : (
+            <div className="w-full bg-slate-900/95 border-2 border-rose-500 rounded-2xl p-2.5 shadow-xl flex flex-col gap-2">
+              <p className="text-[11px] sm:text-xs font-bold text-rose-200 text-center">
+                Reset all progress & start from Level 1?
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  id="btn-confirm-reset-game"
+                  onClick={() => {
+                    soundManager.playButtonClick();
+                    setConfirmReset(false);
+                    onResetGame();
+                  }}
+                  className="game-btn py-1.5 px-2 bg-rose-600 hover:bg-rose-500 text-white font-cartoon text-xs font-extrabold rounded-xl border border-rose-400 cursor-pointer"
+                >
+                  YES, RESET
+                </button>
+                <button
+                  id="btn-cancel-reset-game"
+                  onClick={() => {
+                    soundManager.playButtonClick();
+                    setConfirmReset(false);
+                  }}
+                  className="game-btn py-1.5 px-2 bg-slate-700 hover:bg-slate-600 text-slate-200 font-cartoon text-xs font-bold rounded-xl border border-slate-600 cursor-pointer"
+                >
+                  CANCEL
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
