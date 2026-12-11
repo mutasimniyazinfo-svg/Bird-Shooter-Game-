@@ -95,6 +95,7 @@ export const GhostJumpscare: React.FC<GhostJumpscareProps> = ({
     const doneTimer = window.setTimeout(() => {
       if (!completedRef.current) {
         completedRef.current = true;
+        soundManager.stopHorrorAudio();
         onComplete();
       }
     }, 1820);
@@ -102,12 +103,14 @@ export const GhostJumpscare: React.FC<GhostJumpscareProps> = ({
     return () => {
       window.clearTimeout(exitTimer);
       window.clearTimeout(doneTimer);
+      soundManager.stopHorrorAudio();
     };
   }, [onComplete, vibrationEnabled]);
 
   const handleSkip = () => {
     if (completedRef.current) return;
     completedRef.current = true;
+    soundManager.stopHorrorAudio();
     onComplete();
   };
 

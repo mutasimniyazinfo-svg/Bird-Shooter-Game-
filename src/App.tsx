@@ -45,7 +45,7 @@ export default function App() {
   const [rotateHintDismissed, setRotateHintDismissed] = useState<boolean>(false);
   const userExitedFullscreenRef = useRef<boolean>(false);
   const [ghostOrigin, setGhostOrigin] = useState<{ dx: number; dy: number }>({ dx: -240, dy: 140 });
-  const winsSinceAdRef = useRef<number>(0);
+  const playsSinceAdRef = useRef<number>(0);
   const [showInterstitialAd, setShowInterstitialAd] = useState<boolean>(false);
   const pendingAfterAdActionRef = useRef<(() => void) | null>(null);
 
@@ -199,6 +199,18 @@ export default function App() {
     }
   }, []);
 
+  // Run action, showing 5-second interstitial ad after every 3 plays (win, fail, or restart)
+  const runWithInterstitialCheck = useCallback((action: () => void) => {
+    if (playsSinceAdRef.current >= 3 && navigator.onLine) {
+      playsSinceAdRef.current = 0;
+      soundManager.stopMusic();
+      pendingAfterAdActionRef.current = action;
+      setShowInterstitialAd(true);
+    } else {
+      action();
+    }
+  }, []);
+
   // 2. Start or Load a Level
   const startLevel = useCallback((levelNum: number) => {
     setCurrentLevelNum(levelNum);
@@ -311,12 +323,14 @@ export default function App() {
         dx = Math.max(-window.innerWidth * 0.45, Math.min(window.innerWidth * 0.45, screenX - window.innerWidth / 2));
         dy = Math.max(-window.innerHeight * 0.45, Math.min(window.innerHeight * 0.45, screenY - window.innerHeight / 2));
       }
-      winsSinceAdRef.current += 1;
+      playsSinceAdRef.current += 1;
       setGhostOrigin({ dx, dy });
       setScreen('ghost_scare');
     };
 
     engine.onLevelFailed = () => {
+      if (screenRef.current !== 'playing') return;
+      playsSinceAdRef.current += 1;
       setScreen('level_fail');
     };
 
@@ -495,12 +509,20 @@ export default function App() {
             currentBird={engineRef.current?.currentBird || null}
             availableBirds={engineRef.current?.availableBirds || []}
             settings={settings}
-            onPause={() => setScreen('paused')}
-            onRestart={() => startLevel(currentLevelNum)}
-            onHome={() => {
-              soundManager.stopMusic();
-              setScreen('menu');
-            }}
+              onPause={() => setScreen('paused')}
+              onRestart={() => {
+                if (engineRef.current && engineRef.current.isLevelActive && engineRef.current.birdsUsedCount > 0) {
+                  playsSinceAdRef.current += 1;
+                }
+                runWithInterstitialCheck(() => startLevel(currentLevelNum));
+              }}
+              onHome={() => {
+                if (engineRef.current && engineRef.current.isLevelActive && engineRef.current.birdsUsedCount > 0) {
+                  playsSinceAdRef.current += 1;
+                }
+                soundManager.stopMusic();
+                runWithInterstitialCheck(() => setScreen('menu'));
+              }}
             onToggleTrajectory={() => handleUpdateSettings({ showTrajectory: !settings.showTrajectory })}
             onToggleSound={() => handleUpdateSettings({ soundEnabled: !settings.soundEnabled })}
             onResetCamera={() => {
@@ -533,40 +555,13 @@ export default function App() {
             bottlesBroken={bottlesBroken}
             birdsUsed={birdsUsed}
             isNewHighScore={isNewHighScore}
-            onNextLevel={() => {
-              const nextAction = () => startLevel(currentLevelNum + 1);
-              if (winsSinceAdRef.current >= 3 && navigator.onLine) {
-                winsSinceAdRef.current = 0;
-                pendingAfterAdActionRef.current = nextAction;
-                setShowInterstitialAd(true);
-              } else {
-                nextAction();
-              }
-            }}
-            onReplay={() => {
-              const replayAction = () => startLevel(currentLevelNum);
-              if (winsSinceAdRef.current >= 3 && navigator.onLine) {
-                winsSinceAdRef.current = 0;
-                pendingAfterAdActionRef.current = replayAction;
-                setShowInterstitialAd(true);
-              } else {
-                replayAction();
-              }
-            }}
-            onLevelSelect={() => {
-              const selectAction = () => setScreen('level_select');
-              if (winsSinceAdRef.current >= 3 && navigator.onLine) {
-                winsSinceAdRef.current = 0;
-                pendingAfterAdActionRef.current = selectAction;
-                setShowInterstitialAd(true);
-              } else {
-                selectAction();
-              }
-            }}
+            onNextLevel={() => runWithInterstitialCheck(() => startLevel(currentLevelNum + 1))}
+            onReplay={() => runWithInterstitialCheck(() => startLevel(currentLevelNum))}
+            onLevelSelect={() => runWithInterstitialCheck(() => setScreen('level_select'))}
           />
         )}
 
-        {/* 5-Second Interstitial Ad Break (Every 3 Completed Levels) */}
+        {/* 5-Second Interstitial Ad Break (Every 3 Plays Regardless of Win/Fail) */}
         {showInterstitialAd && (
           <InterstitialAdModal
             onContinue={() => {
@@ -586,8 +581,8 @@ export default function App() {
             levelNumber={currentLevelNum}
             bottlesRemaining={Math.max(0, totalBottles - bottlesBroken)}
             totalBottles={totalBottles}
-            onRetry={() => startLevel(currentLevelNum)}
-            onLevelSelect={() => setScreen('level_select')}
+            onRetry={() => runWithInterstitialCheck(() => startLevel(currentLevelNum))}
+            onLevelSelect={() => runWithInterstitialCheck(() => setScreen('level_select'))}
           />
         )}
 
@@ -618,11 +613,24 @@ export default function App() {
             levelNumber={currentLevelNum}
             settings={settings}
             onResume={() => setScreen('playing')}
-            onRestart={() => startLevel(currentLevelNum)}
-            onLevelSelect={() => setScreen('level_select')}
+            onRestart={() => {
+              if (engineRef.current && engineRef.current.isLevelActive && engineRef.current.birdsUsedCount > 0) {
+                playsSinceAdRef.current += 1;
+              }
+              runWithInterstitialCheck(() => startLevel(currentLevelNum));
+            }}
+            onLevelSelect={() => {
+              if (engineRef.current && engineRef.current.isLevelActive && engineRef.current.birdsUsedCount > 0) {
+                playsSinceAdRef.current += 1;
+              }
+              runWithInterstitialCheck(() => setScreen('level_select'));
+            }}
             onHome={() => {
+              if (engineRef.current && engineRef.current.isLevelActive && engineRef.current.birdsUsedCount > 0) {
+                playsSinceAdRef.current += 1;
+              }
               soundManager.stopMusic();
-              setScreen('menu');
+              runWithInterstitialCheck(() => setScreen('menu'));
             }}
             onToggleSound={() => handleUpdateSettings({ soundEnabled: !settings.soundEnabled })}
           />

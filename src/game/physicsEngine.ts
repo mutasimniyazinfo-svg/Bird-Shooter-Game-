@@ -125,6 +125,7 @@ export class GamePhysicsEngine {
       window.clearTimeout(this.endLevelTimeout);
       this.endLevelTimeout = null;
     }
+    soundManager.stopHorrorAudio();
 
     // Reset collections
     this.glassFragments = [];
@@ -759,8 +760,9 @@ export class GamePhysicsEngine {
       return;
     }
     this.isLevelActive = false;
-    // Drop into eerie silence while gliding back to the birds before the sudden jumpscare
+    // Drop music into creeping horror suspense build while gliding back to the birds
     soundManager.stopMusic();
+    soundManager.playHorrorSuspenseBuild();
 
     // Calculate stars:
     // 3 Stars: completed using parBirds or fewer
