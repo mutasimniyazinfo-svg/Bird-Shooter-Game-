@@ -8,11 +8,11 @@ interface HowToPlayModalProps {
 
 export const HowToPlayModal: React.FC<HowToPlayModalProps> = ({ onClose }) => {
   return (
-    <div className="absolute inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-fade-in select-none">
-      <div className="w-full max-w-md bg-gradient-to-b from-slate-800 to-slate-900 border-2 border-slate-700 rounded-3xl p-5 sm:p-6 shadow-2xl flex flex-col max-h-[90vh]">
+    <div className="absolute inset-0 z-40 flex items-center justify-center p-2 sm:p-4 bg-slate-950/80 backdrop-blur-md animate-fade-in select-none">
+      <div className="w-full max-w-md min-[480px]:max-w-lg bg-gradient-to-b from-slate-800 to-slate-900 border-2 border-slate-700 rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 shadow-2xl flex flex-col max-h-full">
         {/* Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-slate-700">
-          <h2 className="text-2xl font-extrabold font-cartoon text-white flex items-center gap-2">
+        <div className="flex items-center justify-between pb-2 border-b border-slate-700 shrink-0">
+          <h2 className="text-lg sm:text-2xl font-extrabold font-cartoon text-white flex items-center gap-2">
             <span>HOW TO PLAY</span>
           </h2>
           <button
@@ -21,14 +21,14 @@ export const HowToPlayModal: React.FC<HowToPlayModalProps> = ({ onClose }) => {
               soundManager.playButtonClick();
               onClose();
             }}
-            className="p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-2xl transition-all"
+            className="p-1.5 sm:p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-2xl transition-all cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Content Scroll */}
-        <div className="flex flex-col gap-4 py-3 overflow-y-auto flex-1 custom-scrollbar text-slate-300 text-sm">
+        <div className="flex flex-col gap-3 py-2.5 overflow-y-auto touch-pan-y flex-1 min-h-0 custom-scrollbar text-slate-300 text-sm">
           {/* Controls section */}
           <div className="bg-slate-950/60 p-3.5 rounded-2xl border border-slate-800">
             <h3 className="font-cartoon font-extrabold text-amber-400 text-base mb-1.5 flex items-center gap-1.5">

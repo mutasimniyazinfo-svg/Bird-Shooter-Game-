@@ -18,11 +18,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 }) => {
   const [confirmReset, setConfirmReset] = useState(false);
   return (
-    <div className="absolute inset-0 z-40 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/80 backdrop-blur-md animate-fade-in select-none">
-      <div className="w-full max-w-sm sm:max-w-xl max-h-[94dvh] overflow-y-auto bg-gradient-to-b from-slate-800 to-slate-900 border-2 border-slate-700 rounded-3xl p-4 sm:p-5 shadow-2xl flex flex-col gap-3">
+    <div className="absolute inset-0 z-40 flex items-center justify-center p-2 sm:p-4 bg-slate-950/80 backdrop-blur-md animate-fade-in select-none">
+      <div className="w-full max-w-sm min-[480px]:max-w-xl max-h-full overflow-y-auto touch-pan-y bg-gradient-to-b from-slate-800 to-slate-900 border-2 border-slate-700 rounded-2xl sm:rounded-3xl p-3 sm:p-5 shadow-2xl flex flex-col gap-2.5 sm:gap-3">
         {/* Header */}
-        <div className="flex items-center justify-between pb-2 border-b border-slate-700">
-          <h2 className="text-xl sm:text-2xl font-extrabold font-cartoon text-white">
+        <div className="flex items-center justify-between pb-1.5 border-b border-slate-700">
+          <h2 className="text-lg sm:text-2xl font-extrabold font-cartoon text-white">
             SETTINGS
           </h2>
           <button
@@ -31,13 +31,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               soundManager.playButtonClick();
               onClose();
             }}
-            className="p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-2xl transition-all cursor-pointer"
+            className="p-1.5 sm:p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-2xl transition-all cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-1 min-[480px]:grid-cols-2 gap-2 sm:gap-2.5">
           {/* Sound Effects Controls */}
           <div className="flex flex-col gap-1.5 bg-slate-950/50 p-3 rounded-2xl border border-slate-800">
             <div className="flex items-center justify-between">

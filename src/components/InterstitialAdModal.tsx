@@ -32,7 +32,7 @@ export const InterstitialAdModal: React.FC<InterstitialAdModalProps> = ({ onCont
     >
       <div className="w-full max-w-md max-h-[94dvh] flex flex-col bg-slate-900 border-2 border-slate-700 rounded-2xl shadow-2xl overflow-hidden">
         {/* Compact Header Bar: Label + 5s Countdown / Continue Button */}
-        <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 bg-slate-950 border-b border-slate-800 shrink-0">
+        <div className="flex items-center justify-between gap-3 px-3.5 py-2 bg-slate-950 border-b border-slate-800 shrink-0">
           <span className="text-xs font-bold tracking-wider uppercase text-slate-400">
             Sponsored Ad
           </span>
@@ -60,7 +60,7 @@ export const InterstitialAdModal: React.FC<InterstitialAdModalProps> = ({ onCont
         </div>
 
         {/* Adsterra Native / Banner Slot */}
-        <div className="relative w-full h-[240px] sm:h-[260px] max-h-[64dvh] bg-slate-900 flex items-center justify-center overflow-hidden p-2">
+        <div className="relative w-full h-[min(240px,56dvh)] bg-slate-900 flex items-center justify-center overflow-hidden p-2">
           <span className="text-xs font-semibold text-slate-600 select-none pointer-events-none">
             Loading ad...
           </span>

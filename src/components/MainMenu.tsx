@@ -53,7 +53,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
   };
 
   return (
-    <div className="absolute inset-0 z-30 flex flex-col justify-between gap-2 p-2.5 sm:p-4 md:p-6 bg-gradient-to-b from-sky-400 via-sky-300 to-amber-200 overflow-y-auto overflow-x-hidden select-none">
+    <div className="absolute inset-0 z-30 flex flex-col justify-between gap-1.5 sm:gap-2 p-2.5 sm:p-4 md:p-6 bg-gradient-to-b from-sky-400 via-sky-300 to-amber-200 overflow-y-auto touch-pan-y overflow-x-hidden select-none">
       {/* Background Animated Clouds & Scenery */}
       <div className="absolute inset-0 pointer-events-none opacity-40">
         <div className="absolute top-8 left-16 w-36 h-12 bg-white rounded-full blur-[1px] animate-pulse" />
@@ -117,9 +117,9 @@ export const MainMenu: React.FC<MainMenuProps> = ({
       </div>
 
       {/* Main Responsive Grid (Stacked on Portrait, 2-Column on Landscape/Desktop) */}
-      <div className="w-full max-w-5xl mx-auto flex-1 grid grid-cols-1 sm:grid-cols-12 items-center gap-3 sm:gap-4 my-auto z-10 py-1">
+      <div className="w-full max-w-5xl mx-auto flex-1 grid grid-cols-1 min-[480px]:grid-cols-12 items-center gap-2.5 sm:gap-4 my-auto z-10 py-1">
         {/* Left Column: Animated Mascot & Logo */}
-        <div className="sm:col-span-7 flex flex-col items-center sm:items-start text-center sm:text-left justify-center">
+        <div className="min-[480px]:col-span-7 flex flex-col items-center min-[480px]:items-start text-center min-[480px]:text-left justify-center">
           <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-3.5 mb-1.5">
             {/* Interactive Animated Mascot */}
             <div
@@ -177,7 +177,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
         </div>
 
         {/* Right Column: Arcade Action Buttons */}
-        <div className="sm:col-span-5 flex flex-col gap-2 sm:gap-2.5 max-w-sm mx-auto sm:max-w-none w-full">
+        <div className="min-[480px]:col-span-5 flex flex-col gap-2 sm:gap-2.5 max-w-sm mx-auto min-[480px]:max-w-none w-full">
           <button
             id="btn-play-game"
             onClick={() => {

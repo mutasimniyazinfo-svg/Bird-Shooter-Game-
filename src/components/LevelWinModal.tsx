@@ -42,39 +42,39 @@ export const LevelWinModal: React.FC<LevelWinModalProps> = ({
   }, [stars]);
 
   return (
-    <div className="absolute inset-0 z-40 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/75 backdrop-blur-sm animate-fade-in">
-      <div className="w-full max-w-sm sm:max-w-xl max-h-[94dvh] overflow-y-auto bg-gradient-to-b from-slate-800 to-slate-900 border-3 sm:border-4 border-amber-400 rounded-3xl p-4 sm:p-5 shadow-2xl grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5 items-center text-center">
+    <div className="absolute inset-0 z-40 flex items-center justify-center p-2 sm:p-4 bg-slate-950/75 backdrop-blur-sm animate-fade-in">
+      <div className="w-full max-w-sm min-[480px]:max-w-xl max-h-full overflow-y-auto touch-pan-y bg-gradient-to-b from-slate-800 to-slate-900 border-3 sm:border-4 border-amber-400 rounded-2xl sm:rounded-3xl p-3 min-[480px]:p-4 shadow-2xl grid grid-cols-1 min-[480px]:grid-cols-2 gap-2.5 min-[480px]:gap-4 items-center text-center">
         {/* Left Column: Badge, Title, Stars */}
         <div className="flex flex-col items-center justify-center">
-          <div className="bg-amber-400 text-amber-950 font-cartoon font-extrabold px-4 py-0.5 rounded-full text-xs shadow-md uppercase tracking-wider mb-1">
+          <div className="bg-amber-400 text-amber-950 font-cartoon font-extrabold px-3 py-0.5 rounded-full text-[11px] shadow-md uppercase tracking-wider mb-0.5">
             Level {levelNumber} Cleared!
           </div>
 
-          <h2 className="text-2xl sm:text-3xl font-extrabold font-cartoon text-white drop-shadow-md">
+          <h2 className="text-xl min-[480px]:text-2xl sm:text-3xl font-extrabold font-cartoon text-white drop-shadow-md leading-tight">
             VICTORY!
           </h2>
 
           {/* 3 Star Badges */}
-          <div className="flex items-center justify-center gap-2.5 my-2.5 sm:my-3">
+          <div className="flex items-center justify-center gap-2 my-1.5 min-[480px]:my-2.5">
             {[1, 2, 3].map((starNum) => {
               const isEarned = starNum <= stars;
               return (
                 <div
                   key={starNum}
-                  className={`w-11 h-11 sm:w-13 sm:h-13 rounded-2xl flex items-center justify-center border-2 transition-all duration-500 transform ${
+                  className={`w-9 h-9 min-[480px]:w-11 min-[480px]:h-11 rounded-xl min-[480px]:rounded-2xl flex items-center justify-center border-2 transition-all duration-500 transform ${
                     isEarned
                       ? 'bg-gradient-to-b from-amber-300 to-amber-500 border-amber-200 text-amber-950 scale-105 shadow-lg'
                       : 'bg-slate-800/80 border-slate-700 text-slate-600 scale-90 opacity-50'
                   }`}
                 >
-                  <Star className={`w-6 h-6 sm:w-7 sm:h-7 ${isEarned ? 'fill-amber-950 text-amber-950' : 'fill-slate-600 text-slate-600'}`} />
+                  <Star className={`w-5 h-5 min-[480px]:w-6 min-[480px]:h-6 ${isEarned ? 'fill-amber-950 text-amber-950' : 'fill-slate-600 text-slate-600'}`} />
                 </div>
               );
             })}
           </div>
 
           {isNewHighScore && (
-            <div className="flex items-center justify-center gap-1.5 bg-amber-500/20 text-amber-300 py-1 px-3 rounded-xl border border-amber-500/40 text-xs font-bold font-cartoon">
+            <div className="flex items-center justify-center gap-1.5 bg-amber-500/20 text-amber-300 py-0.5 px-2.5 rounded-xl border border-amber-500/40 text-[11px] font-bold font-cartoon">
               <Trophy className="w-3.5 h-3.5" />
               <span>NEW HIGH SCORE!</span>
             </div>
@@ -82,8 +82,8 @@ export const LevelWinModal: React.FC<LevelWinModalProps> = ({
         </div>
 
         {/* Right Column: Stats & Action Buttons */}
-        <div className="flex flex-col gap-2.5 w-full">
-          <div className="w-full bg-slate-950/60 rounded-2xl p-3 border border-slate-800 flex flex-col gap-1.5 text-xs sm:text-sm">
+        <div className="flex flex-col gap-2 w-full">
+          <div className="w-full bg-slate-950/60 rounded-xl sm:rounded-2xl p-2.5 border border-slate-800 flex flex-col gap-1 text-xs">
             <div className="flex items-center justify-between text-slate-400">
               <span>Bottles Smashed:</span>
               <span className="text-emerald-400 font-bold font-cartoon">{bottlesBroken} 🍾</span>
@@ -95,7 +95,7 @@ export const LevelWinModal: React.FC<LevelWinModalProps> = ({
             <div className="h-[1px] bg-slate-800 my-0.5" />
             <div className="flex items-center justify-between">
               <span className="text-slate-300 font-bold">Total Score:</span>
-              <span className="text-amber-300 text-xl sm:text-2xl font-extrabold font-cartoon">
+              <span className="text-amber-300 text-lg min-[480px]:text-xl font-extrabold font-cartoon">
                 {score.toLocaleString()}
               </span>
             </div>
@@ -107,9 +107,9 @@ export const LevelWinModal: React.FC<LevelWinModalProps> = ({
               soundManager.playButtonClick();
               onNextLevel();
             }}
-            className="game-btn w-full py-2.5 sm:py-3 px-4 bg-gradient-to-b from-emerald-400 to-emerald-600 text-white font-cartoon text-lg sm:text-xl font-extrabold rounded-2xl border-2 border-emerald-700 shadow-md flex items-center justify-center gap-2 cursor-pointer"
+            className="game-btn w-full py-2 min-[480px]:py-2.5 px-4 bg-gradient-to-b from-emerald-400 to-emerald-600 text-white font-cartoon text-base min-[480px]:text-lg font-extrabold rounded-xl min-[480px]:rounded-2xl border-2 border-emerald-700 shadow-md flex items-center justify-center gap-2 cursor-pointer"
           >
-            <Play className="w-5 h-5 fill-white" />
+            <Play className="w-4 h-4 min-[480px]:w-5 min-[480px]:h-5 fill-white" />
             <span>NEXT LEVEL</span>
           </button>
 
@@ -120,9 +120,9 @@ export const LevelWinModal: React.FC<LevelWinModalProps> = ({
                 soundManager.playButtonClick();
                 onReplay();
               }}
-              className="game-btn py-2 px-3 bg-slate-700 hover:bg-slate-600 text-white font-cartoon text-xs sm:text-sm font-bold rounded-xl border border-slate-600 flex items-center justify-center gap-1.5 cursor-pointer"
+              className="game-btn py-1.5 min-[480px]:py-2 px-3 bg-slate-700 hover:bg-slate-600 text-white font-cartoon text-xs font-bold rounded-xl border border-slate-600 flex items-center justify-center gap-1.5 cursor-pointer"
             >
-              <RotateCcw className="w-4 h-4" />
+              <RotateCcw className="w-3.5 h-3.5" />
               <span>REPLAY</span>
             </button>
 
@@ -132,9 +132,9 @@ export const LevelWinModal: React.FC<LevelWinModalProps> = ({
                 soundManager.playButtonClick();
                 onLevelSelect();
               }}
-              className="game-btn py-2 px-3 bg-slate-700 hover:bg-slate-600 text-white font-cartoon text-xs sm:text-sm font-bold rounded-xl border border-slate-600 flex items-center justify-center gap-1.5 cursor-pointer"
+              className="game-btn py-1.5 min-[480px]:py-2 px-3 bg-slate-700 hover:bg-slate-600 text-white font-cartoon text-xs font-bold rounded-xl border border-slate-600 flex items-center justify-center gap-1.5 cursor-pointer"
             >
-              <Grid className="w-4 h-4" />
+              <Grid className="w-3.5 h-3.5" />
               <span>LEVELS</span>
             </button>
           </div>

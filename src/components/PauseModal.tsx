@@ -21,10 +21,10 @@ export const PauseModal: React.FC<PauseModalProps> = ({
   onHome,
 }) => {
   return (
-    <div className="absolute inset-0 z-40 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/80 backdrop-blur-sm animate-fade-in select-none">
-      <div className="w-full max-w-xs sm:max-w-md max-h-[94dvh] overflow-y-auto bg-gradient-to-b from-slate-800 to-slate-900 border-2 border-slate-700 rounded-3xl p-4 sm:p-5 shadow-2xl flex flex-col items-center text-center gap-3">
+    <div className="absolute inset-0 z-40 flex items-center justify-center p-2 sm:p-4 bg-slate-950/80 backdrop-blur-sm animate-fade-in select-none">
+      <div className="w-full max-w-xs min-[480px]:max-w-md max-h-full overflow-y-auto touch-pan-y bg-gradient-to-b from-slate-800 to-slate-900 border-2 border-slate-700 rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 shadow-2xl flex flex-col items-center text-center gap-2.5 sm:gap-3">
         <div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold font-cartoon text-white">
+          <h2 className="text-xl sm:text-3xl font-extrabold font-cartoon text-white leading-tight">
             GAME PAUSED
           </h2>
           <span className="text-xs text-amber-400 font-bold uppercase tracking-wider">
@@ -38,13 +38,13 @@ export const PauseModal: React.FC<PauseModalProps> = ({
             soundManager.playButtonClick();
             onResume();
           }}
-          className="game-btn w-full py-3 px-4 bg-gradient-to-b from-emerald-400 to-emerald-600 text-white font-cartoon text-lg sm:text-xl font-extrabold rounded-2xl border-2 border-emerald-700 flex items-center justify-center gap-2 cursor-pointer"
+          className="game-btn w-full py-2.5 sm:py-3 px-4 bg-gradient-to-b from-emerald-400 to-emerald-600 text-white font-cartoon text-base sm:text-xl font-extrabold rounded-2xl border-2 border-emerald-700 flex items-center justify-center gap-2 cursor-pointer"
         >
           <Play className="w-5 h-5 fill-white" />
           <span>RESUME</span>
         </button>
 
-        <div className="w-full grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <div className="w-full grid grid-cols-1 min-[480px]:grid-cols-3 gap-2">
           <button
             id="btn-pause-restart"
             onClick={() => {
