@@ -27,6 +27,7 @@ export const LevelWinModal: React.FC<LevelWinModalProps> = ({
   onLevelSelect
 }) => {
   useEffect(() => {
+    soundManager.playVictory();
     confetti({
       particleCount: 70,
       spread: 70,

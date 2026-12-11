@@ -152,16 +152,14 @@ export const GhostJumpscare: React.FC<GhostJumpscareProps> = ({
           </div>
         </div>
 
-        {/* Blood-Red / Strobe Horror Flash Overlay */}
+        {/* Blood-Red / Colored Horror Strobe Flash Overlay */}
         <div
           className={`absolute inset-0 bg-gradient-to-b ${ghost.tintClass} mix-blend-screen pointer-events-none animate-ghost-flash`}
         />
-      </div>
 
-      {/* Subtle Bottom Skip Hint */}
-      <span className="fixed bottom-3 left-1/2 -translate-x-1/2 text-[11px] font-medium text-white/55 tracking-wide pointer-events-none">
-        Tap to continue
-      </span>
+        {/* Sudden Stark White Strobe Lightning Bursts */}
+        <div className="absolute inset-0 bg-white/85 mix-blend-overlay pointer-events-none animate-ghost-strobe" />
+      </div>
     </div>
   );
 };

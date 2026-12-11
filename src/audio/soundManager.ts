@@ -445,7 +445,7 @@ class SoundManager {
     }
   }
 
-  // Terrifying Horror Jumpscare Scream (Sub-bass slam + harsh shriek + dissonant horror sting)
+  // Viral Horror Reel Jumpscare Scream (Sub-bass slam + distorted vocal-formant shriek + harsh dissonant screech)
   public playGhostJumpscare() {
     if (!this.soundEnabled) return;
     this.initContext();
@@ -454,62 +454,109 @@ class SoundManager {
     try {
       const now = this.ctx.currentTime;
 
-      // 1. Heavy chest-thumping horror slam
+      // Soft-clipping WaveShaper for raw horror-video scream distortion
+      const shaper = this.ctx.createWaveShaper();
+      const curveSamples = 256;
+      const curve = new Float32Array(curveSamples);
+      for (let i = 0; i < curveSamples; i++) {
+        const x = (i * 2) / curveSamples - 1;
+        curve[i] = ((3 + 18) * x * 20 * (Math.PI / 180)) / (Math.PI + 18 * Math.abs(x));
+      }
+      shaper.curve = curve;
+      shaper.oversample = '2x';
+
+      const masterJumpscareGain = this.ctx.createGain();
+      masterJumpscareGain.gain.setValueAtTime(1.0 * this.soundVolume, now);
+      shaper.connect(masterJumpscareGain);
+      masterJumpscareGain.connect(this.sfxGain);
+
+      // 1. Massive chest slam + shock thud at 0ms
       const slamOsc = this.ctx.createOscillator();
       const slamGain = this.ctx.createGain();
-      slamOsc.type = 'triangle';
-      slamOsc.frequency.setValueAtTime(110, now);
-      slamOsc.frequency.exponentialRampToValueAtTime(24, now + 0.38);
-      slamGain.gain.setValueAtTime(0.95 * this.soundVolume, now);
-      slamGain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+      slamOsc.type = 'sine';
+      slamOsc.frequency.setValueAtTime(145, now);
+      slamOsc.frequency.exponentialRampToValueAtTime(22, now + 0.42);
+      slamGain.gain.setValueAtTime(1.1 * this.soundVolume, now);
+      slamGain.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
       slamOsc.connect(slamGain);
       slamGain.connect(this.sfxGain);
       slamOsc.start(now);
-      slamOsc.stop(now + 0.44);
+      slamOsc.stop(now + 0.48);
 
-      // 2. Harsh distorted scream burst (filtered white noise)
-      this.playWhiteNoise(0.95, 0.72 * this.soundVolume, 700, 5200);
+      // 2. Dual vocal-formant filtered scream noise (1050Hz + 2600Hz)
+      const noiseDuration = 1.18;
+      const bufferSize = Math.floor(this.ctx.sampleRate * noiseDuration);
+      const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+      const data = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
 
-      // 3. Dissonant multi-voice horror shriek with frantic FM screech
+      [1050, 2550].forEach((centerFreq, idx) => {
+        if (!this.ctx) return;
+        const src = this.ctx.createBufferSource();
+        src.buffer = noiseBuffer;
+
+        const formant = this.ctx.createBiquadFilter();
+        formant.type = 'bandpass';
+        formant.frequency.setValueAtTime(centerFreq, now);
+        formant.frequency.exponentialRampToValueAtTime(centerFreq * 1.45, now + 0.14);
+        formant.frequency.exponentialRampToValueAtTime(centerFreq * 0.85, now + noiseDuration);
+        formant.Q.setValueAtTime(idx === 0 ? 3.2 : 4.0, now);
+
+        const nGain = this.ctx.createGain();
+        nGain.gain.setValueAtTime(0.001, now);
+        nGain.gain.linearRampToValueAtTime(idx === 0 ? 0.85 : 0.65, now + 0.015);
+        nGain.gain.setValueAtTime(idx === 0 ? 0.72 : 0.55, now + 0.45);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + noiseDuration);
+
+        src.connect(formant);
+        formant.connect(nGain);
+        nGain.connect(shaper);
+        src.start(now);
+        src.stop(now + noiseDuration);
+      });
+
+      // 3. Piercing dissonant horror shriek voices with frantic dual-rate FM growl
       const screamVoices = [
-        { start: 390, peak: 1180, end: 760, type: 'sawtooth' as OscillatorType, vol: 0.32 },
-        { start: 416, peak: 1265, end: 810, type: 'sawtooth' as OscillatorType, vol: 0.3 }, // Minor 2nd clash
-        { start: 565, peak: 1680, end: 980, type: 'square' as OscillatorType, vol: 0.16 }    // Piercing tritone screech
+        { start: 460, peak: 1420, end: 880, type: 'sawtooth' as OscillatorType, vol: 0.34 },
+        { start: 492, peak: 1515, end: 940, type: 'sawtooth' as OscillatorType, vol: 0.32 },
+        { start: 710, peak: 2040, end: 1180, type: 'square' as OscillatorType, vol: 0.18 }
       ];
 
       const lfo = this.ctx.createOscillator();
       const lfoGain = this.ctx.createGain();
       lfo.type = 'sawtooth';
-      lfo.frequency.setValueAtTime(34, now);
-      lfoGain.gain.setValueAtTime(65, now);
+      lfo.frequency.setValueAtTime(42, now);
+      lfoGain.gain.setValueAtTime(95, now);
       lfo.connect(lfoGain);
 
       screamVoices.forEach((voice) => {
-        if (!this.ctx || !this.sfxGain) return;
+        if (!this.ctx) return;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
 
         osc.type = voice.type;
         osc.frequency.setValueAtTime(voice.start, now);
-        osc.frequency.exponentialRampToValueAtTime(voice.peak, now + 0.12);
-        osc.frequency.exponentialRampToValueAtTime(voice.end, now + 0.95);
+        osc.frequency.exponentialRampToValueAtTime(voice.peak, now + 0.09);
+        osc.frequency.exponentialRampToValueAtTime(voice.end, now + 1.12);
 
         lfoGain.connect(osc.frequency);
 
         gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(voice.vol * this.soundVolume, now + 0.025);
-        gain.gain.setValueAtTime(voice.vol * 0.85 * this.soundVolume, now + 0.35);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.05);
+        gain.gain.linearRampToValueAtTime(voice.vol, now + 0.015);
+        gain.gain.setValueAtTime(voice.vol * 0.85, now + 0.48);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.18);
 
         osc.connect(gain);
-        gain.connect(this.sfxGain);
+        gain.connect(shaper);
 
         osc.start(now);
-        osc.stop(now + 1.08);
+        osc.stop(now + 1.2);
       });
 
       lfo.start(now);
-      lfo.stop(now + 1.08);
+      lfo.stop(now + 1.2);
     } catch {
       // Audio error suppressed
     }

@@ -759,7 +759,8 @@ export class GamePhysicsEngine {
       return;
     }
     this.isLevelActive = false;
-    soundManager.playVictory();
+    // Drop into eerie silence while gliding back to the birds before the sudden jumpscare
+    soundManager.stopMusic();
 
     // Calculate stars:
     // 3 Stars: completed using parBirds or fewer
@@ -786,7 +787,7 @@ export class GamePhysicsEngine {
         this.camera.targetY = 0;
         this.camera.targetZoom = 1.0;
       }
-    }, 280);
+    }, 220);
 
     if (this.endLevelTimeout !== null) {
       window.clearTimeout(this.endLevelTimeout);
@@ -796,7 +797,7 @@ export class GamePhysicsEngine {
       if (this.onLevelComplete) {
         this.onLevelComplete(this.score, stars);
       }
-    }, 1250);
+    }, 1180);
   }
 
   // --- Trajectory Predictor ---
