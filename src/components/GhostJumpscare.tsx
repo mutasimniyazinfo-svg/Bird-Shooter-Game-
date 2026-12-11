@@ -96,12 +96,21 @@ const HORROR_GHOSTS: HorrorGhostVariant[] = [
   }
 ];
 
+const preloadedImageCache: HTMLImageElement[] = [];
+
 export function preloadHorrorGhostAssets() {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || preloadedImageCache.length > 0) return;
   HORROR_GHOSTS.forEach((ghost) => {
     if (ghost.src) {
       const img = new Image();
+      img.decoding = 'async';
       img.src = ghost.src;
+      if (typeof img.decode === 'function') {
+        img.decode().catch(() => {
+          // Ignore decode errors during background preload
+        });
+      }
+      preloadedImageCache.push(img);
     }
   });
 }
@@ -217,6 +226,9 @@ export const GhostJumpscare: React.FC<GhostJumpscareProps> = ({
 }) => {
   const lungeRef = useRef<HTMLDivElement | null>(null);
   const completedRef = useRef(false);
+  const canSkipRef = useRef(false);
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
   const [isExiting, setIsExiting] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
 
@@ -231,6 +243,12 @@ export const GhostJumpscare: React.FC<GhostJumpscareProps> = ({
   }, [originDx, originDy]);
 
   useEffect(() => {
+    setImgFailed(false);
+  }, [levelNumber]);
+
+  useEffect(() => {
+    completedRef.current = false;
+    canSkipRef.current = false;
     soundManager.playGhostJumpscare();
 
     if (vibrationEnabled && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
@@ -241,6 +259,10 @@ export const GhostJumpscare: React.FC<GhostJumpscareProps> = ({
       }
     }
 
+    const skipGuardTimer = window.setTimeout(() => {
+      canSkipRef.current = true;
+    }, 850);
+
     const exitTimer = window.setTimeout(() => {
       setIsExiting(true);
     }, 1580);
@@ -249,22 +271,23 @@ export const GhostJumpscare: React.FC<GhostJumpscareProps> = ({
       if (!completedRef.current) {
         completedRef.current = true;
         soundManager.stopHorrorAudio();
-        onComplete();
+        onCompleteRef.current();
       }
     }, 1820);
 
     return () => {
+      window.clearTimeout(skipGuardTimer);
       window.clearTimeout(exitTimer);
       window.clearTimeout(doneTimer);
       soundManager.stopHorrorAudio();
     };
-  }, [onComplete, vibrationEnabled]);
+  }, [vibrationEnabled]);
 
   const handleSkip = () => {
-    if (completedRef.current) return;
+    if (!canSkipRef.current || completedRef.current) return;
     completedRef.current = true;
     soundManager.stopHorrorAudio();
-    onComplete();
+    onCompleteRef.current();
   };
 
   return (

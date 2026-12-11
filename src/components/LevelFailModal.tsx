@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { RotateCcw, Grid } from 'lucide-react';
 import { soundManager } from '../audio/soundManager';
 
@@ -17,6 +17,9 @@ export const LevelFailModal: React.FC<LevelFailModalProps> = ({
   onRetry,
   onLevelSelect
 }) => {
+  useEffect(() => {
+    soundManager.playDefeat();
+  }, []);
   const tips = [
     '💡 Aim for lower structural supports to trigger a domino collapse!',
     '💡 Tap Dash (Yellow Bird) mid-air to break heavy wood and stone!',
