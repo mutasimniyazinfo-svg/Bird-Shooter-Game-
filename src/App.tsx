@@ -15,6 +15,7 @@ import { HowToPlayModal } from './components/HowToPlayModal';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { AdBanner } from './components/AdBanner';
 import { GhostJumpscare, preloadHorrorGhostAssets } from './components/GhostJumpscare';
+import { InterstitialAdModal } from './components/InterstitialAdModal';
 import {
   enterLandscapeFullscreen,
   enterLandscapeFullscreenDetailed,
@@ -44,6 +45,9 @@ export default function App() {
   const [rotateHintDismissed, setRotateHintDismissed] = useState<boolean>(false);
   const userExitedFullscreenRef = useRef<boolean>(false);
   const [ghostOrigin, setGhostOrigin] = useState<{ dx: number; dy: number }>({ dx: -240, dy: 140 });
+  const winsSinceAdRef = useRef<number>(0);
+  const [showInterstitialAd, setShowInterstitialAd] = useState<boolean>(false);
+  const pendingAfterAdActionRef = useRef<(() => void) | null>(null);
 
   // Level & Progress State
   const [currentLevelNum, setCurrentLevelNum] = useState<number>(1);
@@ -307,6 +311,7 @@ export default function App() {
         dx = Math.max(-window.innerWidth * 0.45, Math.min(window.innerWidth * 0.45, screenX - window.innerWidth / 2));
         dy = Math.max(-window.innerHeight * 0.45, Math.min(window.innerHeight * 0.45, screenY - window.innerHeight / 2));
       }
+      winsSinceAdRef.current += 1;
       setGhostOrigin({ dx, dy });
       setScreen('ghost_scare');
     };
@@ -528,9 +533,50 @@ export default function App() {
             bottlesBroken={bottlesBroken}
             birdsUsed={birdsUsed}
             isNewHighScore={isNewHighScore}
-            onNextLevel={() => startLevel(currentLevelNum + 1)}
-            onReplay={() => startLevel(currentLevelNum)}
-            onLevelSelect={() => setScreen('level_select')}
+            onNextLevel={() => {
+              const nextAction = () => startLevel(currentLevelNum + 1);
+              if (winsSinceAdRef.current >= 3 && navigator.onLine) {
+                winsSinceAdRef.current = 0;
+                pendingAfterAdActionRef.current = nextAction;
+                setShowInterstitialAd(true);
+              } else {
+                nextAction();
+              }
+            }}
+            onReplay={() => {
+              const replayAction = () => startLevel(currentLevelNum);
+              if (winsSinceAdRef.current >= 3 && navigator.onLine) {
+                winsSinceAdRef.current = 0;
+                pendingAfterAdActionRef.current = replayAction;
+                setShowInterstitialAd(true);
+              } else {
+                replayAction();
+              }
+            }}
+            onLevelSelect={() => {
+              const selectAction = () => setScreen('level_select');
+              if (winsSinceAdRef.current >= 3 && navigator.onLine) {
+                winsSinceAdRef.current = 0;
+                pendingAfterAdActionRef.current = selectAction;
+                setShowInterstitialAd(true);
+              } else {
+                selectAction();
+              }
+            }}
+          />
+        )}
+
+        {/* 5-Second Interstitial Ad Break (Every 3 Completed Levels) */}
+        {showInterstitialAd && (
+          <InterstitialAdModal
+            onContinue={() => {
+              setShowInterstitialAd(false);
+              const action = pendingAfterAdActionRef.current;
+              pendingAfterAdActionRef.current = null;
+              if (action) {
+                action();
+              }
+            }}
           />
         )}
 
