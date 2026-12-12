@@ -121,4 +121,4 @@ export interface LevelProgress {
   completed: boolean;
 }
 
-export type GameScreen = 'menu' | 'level_select' | 'playing' | 'paused' | 'level_win' | 'level_fail' | 'settings';
+export type GameScreen = 'menu' | 'level_select' | 'playing' | 'paused' | 'level_up_video' | 'level_win' | 'level_fail' | 'settings';

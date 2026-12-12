@@ -6,7 +6,6 @@ interface LevelFailModalProps {
   levelNumber: number;
   bottlesRemaining: number;
   totalBottles: number;
-  suppressDefeatSound?: boolean;
   onRetry: () => void;
   onLevelSelect: () => void;
 }
@@ -15,15 +14,12 @@ export const LevelFailModal: React.FC<LevelFailModalProps> = ({
   levelNumber,
   bottlesRemaining,
   totalBottles,
-  suppressDefeatSound = false,
   onRetry,
   onLevelSelect
 }) => {
   useEffect(() => {
-    if (!suppressDefeatSound) {
-      soundManager.playDefeat();
-    }
-  }, [suppressDefeatSound]);
+    soundManager.playDefeat();
+  }, []);
   const tips = [
     '💡 Aim for lower structural supports to trigger a domino collapse!',
     '💡 Tap Dash (Yellow Bird) mid-air to break heavy wood and stone!',

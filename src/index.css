@@ -39,22 +39,3 @@
 .animate-soft-float {
   animation: soft-float 3s ease-in-out infinite;
 }
-
-/* Victory Clapping Animal Photo/Video Animations */
-@keyframes clap-photo-pulse {
-  0%, 100% { transform: scale(1) translateY(0px); }
-  50% { transform: scale(1.035) translateY(-2px); }
-}
-
-@keyframes clap-impact-spark {
-  0%, 35%, 70%, 100% { opacity: 0.35; transform: scale(0.85) rotate(-6deg); }
-  50% { opacity: 1; transform: scale(1.2) rotate(6deg); }
-}
-
-.animate-clap-photo {
-  animation: clap-photo-pulse 0.34s ease-in-out infinite;
-}
-
-.animate-clap-spark {
-  animation: clap-impact-spark 0.34s ease-in-out infinite;
-}

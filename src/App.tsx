@@ -15,11 +15,7 @@ import { HowToPlayModal } from './components/HowToPlayModal';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { AdBanner } from './components/AdBanner';
 import { InterstitialAdModal } from './components/InterstitialAdModal';
-import {
-  FAIL_MEME_2X_VIDEO_SRC,
-  FAIL_MEME_3X_VIDEO_SRC,
-  FailMemeOverlay
-} from './components/FailMemeOverlay';
+import { LevelUpVideoModal } from './components/LevelUpVideoModal';
 import {
   enterLandscapeFullscreen,
   enterLandscapeFullscreenDetailed,
@@ -48,12 +44,6 @@ export default function App() {
   const [triedAutoLandscape, setTriedAutoLandscape] = useState<boolean>(false);
   const [rotateHintDismissed, setRotateHintDismissed] = useState<boolean>(false);
   const userExitedFullscreenRef = useRef<boolean>(false);
-  const levelFailCountsRef = useRef<Record<number, number>>({});
-  const [activeFailMeme, setActiveFailMeme] = useState<{
-    src: string;
-    title: string;
-    key: number;
-  } | null>(null);
   const playsSinceAdRef = useRef<number>(0);
   const [showInterstitialAd, setShowInterstitialAd] = useState<boolean>(false);
   const pendingAfterAdActionRef = useRef<(() => void) | null>(null);
@@ -210,7 +200,6 @@ export default function App() {
   const runWithInterstitialCheck = useCallback((action: () => void) => {
     if (playsSinceAdRef.current >= 3 && navigator.onLine) {
       playsSinceAdRef.current = 0;
-      setActiveFailMeme(null);
       soundManager.stopMusic();
       pendingAfterAdActionRef.current = action;
       setShowInterstitialAd(true);
@@ -313,34 +302,12 @@ export default function App() {
       saveProgress(updated, nextHighest, Math.max(currentHigh, finalScore));
 
       playsSinceAdRef.current += 1;
-      levelFailCountsRef.current[lvlNum] = 0;
-      setActiveFailMeme(null);
-      setScreen('level_win');
+      soundManager.stopMusic();
+      setScreen('level_up_video');
     };
 
     engine.onLevelFailed = () => {
       if (screenRef.current !== 'playing') return;
-      const lvlNum = currentLevelNumRef.current;
-      const nextFailCount = (levelFailCountsRef.current[lvlNum] || 0) + 1;
-      levelFailCountsRef.current[lvlNum] = nextFailCount;
-
-      const mod = nextFailCount % 3;
-      if (nextFailCount > 0 && mod === 2) {
-        soundManager.stopMusic();
-        setActiveFailMeme({
-          src: FAIL_MEME_2X_VIDEO_SRC,
-          title: '2x Fail Reaction 😂',
-          key: Date.now()
-        });
-      } else if (nextFailCount > 0 && mod === 0) {
-        soundManager.stopMusic();
-        setActiveFailMeme({
-          src: FAIL_MEME_3X_VIDEO_SRC,
-          title: '3x Fail Reaction 😂',
-          key: Date.now()
-        });
-      }
-
       playsSinceAdRef.current += 1;
       setScreen('level_fail');
     };
@@ -371,6 +338,7 @@ export default function App() {
       const shouldRenderCanvas =
         activeScreen === 'playing' ||
         activeScreen === 'paused' ||
+        activeScreen === 'level_up_video' ||
         activeScreen === 'level_win' ||
         activeScreen === 'level_fail';
 
@@ -474,8 +442,6 @@ export default function App() {
       // Ignore storage errors
     }
     playsSinceAdRef.current = 0;
-    levelFailCountsRef.current = {};
-    setActiveFailMeme(null);
     setHighestUnlockedLevel(1);
     setProgressList([]);
     setHighScore(0);
@@ -557,6 +523,16 @@ export default function App() {
           />
         )}
 
+        {/* Screen: Level Up Celebration Video (Plays only after completing a level) */}
+        {screen === 'level_up_video' && (
+          <LevelUpVideoModal
+            levelNumber={currentLevelNum}
+            soundEnabled={settings.soundEnabled}
+            soundVolume={settings.soundVolume}
+            onComplete={() => setScreen('level_win')}
+          />
+        )}
+
         {/* Screen: Level Complete Modal */}
         {screen === 'level_win' && (
           <LevelWinModal
@@ -592,24 +568,8 @@ export default function App() {
             levelNumber={currentLevelNum}
             bottlesRemaining={Math.max(0, totalBottles - bottlesBroken)}
             totalBottles={totalBottles}
-            suppressDefeatSound={Boolean(activeFailMeme)}
             onRetry={() => runWithInterstitialCheck(() => startLevel(currentLevelNum))}
-            onLevelSelect={() => {
-              setActiveFailMeme(null);
-              runWithInterstitialCheck(() => setScreen('level_select'));
-            }}
-          />
-        )}
-
-        {/* Small Floating Meme Video Overlay (Triggers on 2x fail and 3x fail per level) */}
-        {activeFailMeme && (screen === 'level_fail' || screen === 'playing') && !showInterstitialAd && (
-          <FailMemeOverlay
-            key={activeFailMeme.key}
-            videoSrc={activeFailMeme.src}
-            title={activeFailMeme.title}
-            soundEnabled={settings.soundEnabled}
-            soundVolume={settings.soundVolume}
-            onClose={() => setActiveFailMeme(null)}
+            onLevelSelect={() => runWithInterstitialCheck(() => setScreen('level_select'))}
           />
         )}
 
