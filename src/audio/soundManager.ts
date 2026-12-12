@@ -414,6 +414,54 @@ class SoundManager {
     }
   }
 
+  // Cheerful rhythmic clapping / applause on level win
+  public playApplause() {
+    if (!this.soundEnabled) return;
+    this.initContext();
+    if (!this.ctx || !this.sfxGain) return;
+
+    try {
+      const ctx = this.ctx;
+      const sfxGain = this.sfxGain;
+      const baseTime = ctx.currentTime + 0.32;
+
+      // 10 crisp rhythmic claps over ~2.3 seconds
+      for (let i = 0; i < 10; i++) {
+        const t = baseTime + i * 0.21 + (Math.random() * 0.02 - 0.01);
+        const fade = i < 7 ? 1 : Math.max(0.25, 1 - (i - 6) * 0.24);
+        const dur = 0.055;
+        const bufferSize = Math.max(1, Math.floor(ctx.sampleRate * dur));
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let s = 0; s < bufferSize; s++) {
+          const env = Math.pow(1 - s / bufferSize, 2.2);
+          data[s] = (Math.random() * 2 - 1) * env;
+        }
+
+        const src = ctx.createBufferSource();
+        src.buffer = buffer;
+
+        const bandpass = ctx.createBiquadFilter();
+        bandpass.type = 'bandpass';
+        bandpass.frequency.setValueAtTime(1150 + (i % 3) * 180, t);
+        bandpass.Q.setValueAtTime(1.1, t);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.32 * fade * this.soundVolume, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
+        src.connect(bandpass);
+        bandpass.connect(gain);
+        gain.connect(sfxGain);
+
+        src.start(t);
+        src.stop(t + dur + 0.01);
+      }
+    } catch {
+      // Audio error suppressed
+    }
+  }
+
   // Level Fail Sound
   public playDefeat() {
     if (!this.soundEnabled) return;

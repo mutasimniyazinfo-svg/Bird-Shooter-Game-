@@ -39,3 +39,61 @@
 .animate-soft-float {
   animation: soft-float 3s ease-in-out infinite;
 }
+
+/* Victory Clapping Animal Animations */
+@keyframes clap-left-paw {
+  0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+  45% { transform: translate(11px, -3px) rotate(22deg); }
+  55% { transform: translate(12px, -3px) rotate(24deg); }
+}
+
+@keyframes clap-right-paw {
+  0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+  45% { transform: translate(-11px, -3px) rotate(-22deg); }
+  55% { transform: translate(-12px, -3px) rotate(-24deg); }
+}
+
+@keyframes clap-head-bob {
+  0%, 100% { transform: translateY(0px) rotate(-3deg); }
+  50% { transform: translateY(-2.5px) rotate(3deg); }
+}
+
+@keyframes clap-body-bounce {
+  0%, 100% { transform: scaleY(1) translateY(0px); }
+  50% { transform: scaleY(0.97) translateY(1.5px); }
+}
+
+@keyframes clap-impact-spark {
+  0%, 35%, 70%, 100% { opacity: 0; transform: scale(0.5); }
+  48%, 55% { opacity: 1; transform: scale(1.15); }
+}
+
+.animate-clap-left {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: clap-left-paw 0.32s ease-in-out infinite;
+}
+
+.animate-clap-right {
+  transform-box: fill-box;
+  transform-origin: right center;
+  animation: clap-right-paw 0.32s ease-in-out infinite;
+}
+
+.animate-clap-head {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: clap-head-bob 0.64s ease-in-out infinite;
+}
+
+.animate-clap-body {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: clap-body-bounce 0.32s ease-in-out infinite;
+}
+
+.animate-clap-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: clap-impact-spark 0.32s ease-in-out infinite;
+}
