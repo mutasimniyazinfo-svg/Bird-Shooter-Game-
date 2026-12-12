@@ -45,52 +45,49 @@ export const LevelWinModal: React.FC<LevelWinModalProps> = ({
 
   return (
     <div className="absolute inset-0 z-40 flex items-center justify-center p-2 sm:p-4 bg-slate-950/75 backdrop-blur-sm animate-fade-in">
-      <div className="w-full max-w-sm min-[480px]:max-w-xl max-h-full overflow-y-auto touch-pan-y bg-gradient-to-b from-slate-800 to-slate-900 border-3 sm:border-4 border-amber-400 rounded-2xl sm:rounded-3xl p-3 min-[480px]:p-4 shadow-2xl grid grid-cols-1 min-[480px]:grid-cols-2 gap-2.5 min-[480px]:gap-4 items-center text-center">
-        {/* Left Column: Badge, Title, Clapping Animal & Stars */}
+      <div className="w-full max-w-sm min-[480px]:max-w-2xl max-h-full overflow-y-auto touch-pan-y bg-gradient-to-b from-slate-800 to-slate-900 border-3 sm:border-4 border-amber-400 rounded-2xl sm:rounded-3xl p-2.5 min-[480px]:p-3.5 sm:p-5 shadow-2xl grid grid-cols-1 min-[480px]:grid-cols-[auto_1fr] gap-2.5 min-[480px]:gap-5 items-center text-center">
+        {/* Left Column: Title & Large Clapping Real Animal / Video */}
         <div className="flex flex-col items-center justify-center">
           <div className="bg-amber-400 text-amber-950 font-cartoon font-extrabold px-3 py-0.5 rounded-full text-[11px] shadow-md uppercase tracking-wider mb-0.5">
             Level {levelNumber} Cleared!
           </div>
 
-          <h2 className="text-xl min-[480px]:text-2xl sm:text-3xl font-extrabold font-cartoon text-white drop-shadow-md leading-tight">
+          <h2 className="text-lg min-[480px]:text-xl sm:text-2xl font-extrabold font-cartoon text-white drop-shadow-md leading-tight mb-1.5">
             VICTORY!
           </h2>
 
-          <div className="flex items-center justify-center gap-3 mt-1.5">
-            <WinClapAnimal levelNumber={levelNumber} />
-
-            <div className="flex flex-col items-center gap-1.5">
-              {/* 3 Star Badges */}
-              <div className="flex items-center justify-center gap-1.5">
-                {[1, 2, 3].map((starNum) => {
-                  const isEarned = starNum <= stars;
-                  return (
-                    <div
-                      key={starNum}
-                      className={`w-8 h-8 min-[480px]:w-9 min-[480px]:h-9 rounded-xl flex items-center justify-center border-2 transition-all duration-500 transform ${
-                        isEarned
-                          ? 'bg-gradient-to-b from-amber-300 to-amber-500 border-amber-200 text-amber-950 scale-105 shadow-lg'
-                          : 'bg-slate-800/80 border-slate-700 text-slate-600 scale-90 opacity-50'
-                      }`}
-                    >
-                      <Star className={`w-4 h-4 min-[480px]:w-5 min-[480px]:h-5 ${isEarned ? 'fill-amber-950 text-amber-950' : 'fill-slate-600 text-slate-600'}`} />
-                    </div>
-                  );
-                })}
-              </div>
-
-              {isNewHighScore && (
-                <div className="flex items-center justify-center gap-1 bg-amber-500/20 text-amber-300 py-0.5 px-2 rounded-xl border border-amber-500/40 text-[10px] font-bold font-cartoon">
-                  <Trophy className="w-3 h-3" />
-                  <span>NEW HIGH SCORE!</span>
-                </div>
-              )}
-            </div>
-          </div>
+          <WinClapAnimal levelNumber={levelNumber} />
         </div>
 
-        {/* Right Column: Stats & Action Buttons */}
+        {/* Right Column: Stars, Stats & Action Buttons */}
         <div className="flex flex-col gap-2 w-full">
+          {/* 3 Star Badges + High Score */}
+          <div className="flex items-center justify-center gap-2 flex-wrap">
+            <div className="flex items-center justify-center gap-1.5">
+              {[1, 2, 3].map((starNum) => {
+                const isEarned = starNum <= stars;
+                return (
+                  <div
+                    key={starNum}
+                    className={`w-8 h-8 min-[480px]:w-9 min-[480px]:h-9 rounded-xl flex items-center justify-center border-2 transition-all duration-500 transform ${
+                      isEarned
+                        ? 'bg-gradient-to-b from-amber-300 to-amber-500 border-amber-200 text-amber-950 scale-105 shadow-lg'
+                        : 'bg-slate-800/80 border-slate-700 text-slate-600 scale-90 opacity-50'
+                    }`}
+                  >
+                    <Star className={`w-4 h-4 min-[480px]:w-5 min-[480px]:h-5 ${isEarned ? 'fill-amber-950 text-amber-950' : 'fill-slate-600 text-slate-600'}`} />
+                  </div>
+                );
+              })}
+            </div>
+
+            {isNewHighScore && (
+              <div className="flex items-center justify-center gap-1 bg-amber-500/20 text-amber-300 py-0.5 px-2 rounded-xl border border-amber-500/40 text-[10px] font-bold font-cartoon">
+                <Trophy className="w-3 h-3" />
+                <span>NEW HIGH SCORE!</span>
+              </div>
+            )}
+          </div>
           <div className="w-full bg-slate-950/60 rounded-xl sm:rounded-2xl p-2.5 border border-slate-800 flex flex-col gap-1 text-xs">
             <div className="flex items-center justify-between text-slate-400">
               <span>Bottles Smashed:</span>
