@@ -60,13 +60,13 @@ export const GameHUD: React.FC<GameHUDProps> = ({
       {/* Top Header Bar */}
       <div className="w-full flex items-start justify-between gap-1.5 sm:gap-2">
         {/* Left Side: Level & Target Bottles */}
-        <div className="flex flex-col gap-1 sm:gap-1.5 pointer-events-auto min-w-0">
+        <div className="flex flex-row sm:flex-col items-center sm:items-start gap-1 sm:gap-1.5 pointer-events-auto min-w-0">
           {/* Level Badge */}
-          <div className="flex items-center gap-1.5 sm:gap-2 bg-slate-900/92 px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-2xl border border-slate-700 shadow-md">
+          <div className="flex items-center gap-1.5 sm:gap-2 bg-slate-900/92 px-2 py-1 sm:px-3.5 sm:py-1.5 rounded-2xl border border-slate-700 shadow-md">
             <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-amber-400 font-cartoon shrink-0">
               LVL {levelConfig?.levelNumber || 1}
             </span>
-            <span className="hidden xs:inline sm:inline text-xs text-slate-300 font-semibold truncate max-w-[90px] sm:max-w-[200px]">
+            <span className="hidden md:inline text-xs text-slate-300 font-semibold truncate max-w-[200px]">
               {levelConfig?.title}
             </span>
           </div>
