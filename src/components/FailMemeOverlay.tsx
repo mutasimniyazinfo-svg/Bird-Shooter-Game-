@@ -2,15 +2,22 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Volume2, X } from 'lucide-react';
 
 interface FailMemeOverlayProps {
+  videoSrc: string;
+  title: string;
   soundEnabled: boolean;
   soundVolume: number;
   onClose: () => void;
 }
 
-const FAIL_MEME_VIDEO_SRC =
+export const FAIL_MEME_2X_VIDEO_SRC =
+  '/assets/aistudio/InShot_20261212_080230122_dff1f13b.mp4';
+
+export const FAIL_MEME_3X_VIDEO_SRC =
   '/assets/aistudio/___________________Amar_chater_bal_dhur_halar_put_ja___Dilogue_video_HD_360p__d662ee95.mp4';
 
 export const FailMemeOverlay: React.FC<FailMemeOverlayProps> = ({
+  videoSrc,
+  title,
   soundEnabled,
   soundVolume,
   onClose
@@ -27,6 +34,13 @@ export const FailMemeOverlay: React.FC<FailMemeOverlayProps> = ({
 
     let closeTimeout: number | null = null;
     let fallbackTimeout: number | null = null;
+
+    const scheduleFallback = (delayMs: number) => {
+      if (fallbackTimeout !== null) window.clearTimeout(fallbackTimeout);
+      fallbackTimeout = window.setTimeout(() => {
+        onCloseRef.current();
+      }, delayMs);
+    };
 
     video.currentTime = 0;
     video.volume = soundEnabled ? Math.min(1, Math.max(0.75, soundVolume)) : 0;
@@ -52,20 +66,26 @@ export const FailMemeOverlay: React.FC<FailMemeOverlayProps> = ({
 
     void tryPlay();
 
+    const handleLoadedMetadata = () => {
+      if (Number.isFinite(video.duration) && video.duration > 0) {
+        scheduleFallback(Math.ceil((video.duration + 4) * 1000));
+      }
+    };
+
     const handleEnded = () => {
       closeTimeout = window.setTimeout(() => {
         onCloseRef.current();
       }, 650);
     };
 
+    video.addEventListener('loadedmetadata', handleLoadedMetadata);
     video.addEventListener('ended', handleEnded);
 
-    // Safety fallback auto-dismiss in case video stalls on poor connection
-    fallbackTimeout = window.setTimeout(() => {
-      onCloseRef.current();
-    }, 6500);
+    // Generous initial fallback in case metadata/ended stalls on slow network
+    scheduleFallback(20000);
 
     return () => {
+      video.removeEventListener('loadedmetadata', handleLoadedMetadata);
       video.removeEventListener('ended', handleEnded);
       if (closeTimeout !== null) window.clearTimeout(closeTimeout);
       if (fallbackTimeout !== null) window.clearTimeout(fallbackTimeout);
@@ -75,7 +95,7 @@ export const FailMemeOverlay: React.FC<FailMemeOverlayProps> = ({
         // Ignore pause error
       }
     };
-  }, [soundEnabled, soundVolume]);
+  }, [videoSrc, soundEnabled, soundVolume]);
 
   const handleEnableSound = () => {
     const video = videoRef.current;
@@ -98,7 +118,7 @@ export const FailMemeOverlay: React.FC<FailMemeOverlayProps> = ({
         {/* Compact Top Bar */}
         <div className="flex items-center justify-between px-2 py-1 bg-slate-900/95 border-b border-slate-800">
           <span className="text-[10px] font-extrabold font-cartoon text-amber-300 tracking-wide uppercase">
-            3x Fail Reaction 😂
+            {title}
           </span>
           <button
             type="button"
@@ -115,7 +135,7 @@ export const FailMemeOverlay: React.FC<FailMemeOverlayProps> = ({
         <div className="relative aspect-video w-full bg-black">
           <video
             ref={videoRef}
-            src={FAIL_MEME_VIDEO_SRC}
+            src={videoSrc}
             playsInline
             autoPlay
             preload="auto"

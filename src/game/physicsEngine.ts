@@ -125,7 +125,6 @@ export class GamePhysicsEngine {
       window.clearTimeout(this.endLevelTimeout);
       this.endLevelTimeout = null;
     }
-    soundManager.stopHorrorAudio();
 
     // Reset collections
     this.glassFragments = [];
@@ -760,9 +759,6 @@ export class GamePhysicsEngine {
       return;
     }
     this.isLevelActive = false;
-    // Drop music into creeping horror suspense build while gliding back to the birds
-    soundManager.stopMusic();
-    soundManager.playHorrorSuspenseBuild();
 
     // Calculate stars:
     // 3 Stars: completed using parBirds or fewer
@@ -782,15 +778,6 @@ export class GamePhysicsEngine {
     const birdBonus = birdsLeft * 500;
     this.score += birdBonus;
 
-    // Glide camera back toward the waiting birds on the left before the ghost jumpscare
-    setTimeout(() => {
-      if (!this.isLevelActive) {
-        this.camera.targetX = 0;
-        this.camera.targetY = 0;
-        this.camera.targetZoom = 1.0;
-      }
-    }, 220);
-
     if (this.endLevelTimeout !== null) {
       window.clearTimeout(this.endLevelTimeout);
     }
@@ -799,7 +786,7 @@ export class GamePhysicsEngine {
       if (this.onLevelComplete) {
         this.onLevelComplete(this.score, stars);
       }
-    }, 1180);
+    }, 750);
   }
 
   // --- Trajectory Predictor ---
